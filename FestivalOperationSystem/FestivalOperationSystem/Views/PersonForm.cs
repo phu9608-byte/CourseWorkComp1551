@@ -10,6 +10,7 @@ namespace FestivalOperationSystem.Views
     /// </summary>
     public partial class PersonForm : Form
     {
+        // Used to save, to load the genre list and to check emails; the form has no other dependency.
         private readonly PersonController _controller;
 
         // 0 while adding a new record; the record's ID while editing.
@@ -28,6 +29,7 @@ namespace FestivalOperationSystem.Views
             _controller = controller;
             _personId = personId;
 
+            // Fill the drop-down lists from the enums so they always match the Model.
             foreach (PersonRole role in Enum.GetValues<PersonRole>())
             {
                 RoleComboBox.Items.Add(role);
@@ -36,17 +38,22 @@ namespace FestivalOperationSystem.Views
             {
                 EmploymentTypeComboBox.Items.Add(type);
             }
+            // FullTime is the default; selecting it also sets the 25-40 hour range.
             EmploymentTypeComboBox.SelectedItem = EmploymentType.FullTime;
+            // Load the genres before filling the fields, so an existing genre can be selected.
             LoadGenres();
 
+            // No existing values means "add" mode; otherwise the boxes are filled for editing.
             if (existing == null)
             {
                 Text = "Add new record";
+                // Performer is the default role for a new record; the user can change it.
                 RoleComboBox.SelectedItem = PersonRole.Performer;
             }
             else
             {
                 Text = $"Edit record #{personId}";
+                // Fill the boxes before locking the Role box, so the right group of fields is shown.
                 FillFields(existing);
                 // Changing the role of an existing record is not allowed.
                 RoleComboBox.Enabled = false;
@@ -65,6 +72,7 @@ namespace FestivalOperationSystem.Views
                 MessageBox.Show(this, result.Message, "Cannot load genres", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            // Both lists offer the same genres; the service rejects the same genre chosen twice.
             Genre1ComboBox.Items.AddRange(result.Value.ToArray());
             Genre2ComboBox.Items.AddRange(result.Value.ToArray());
         }
@@ -77,6 +85,7 @@ namespace FestivalOperationSystem.Views
             TelephoneTextBox.Text = input.Telephone;
             EmailTextBox.Text = input.Email;
 
+            // Values are clamped to each control's range so an unusual stored value cannot throw.
             FeeNumericUpDown.Value = Math.Clamp(input.Fee, FeeNumericUpDown.Minimum, FeeNumericUpDown.Maximum);
             Genre1ComboBox.SelectedItem = input.Genres.ElementAtOrDefault(0);
             Genre2ComboBox.SelectedItem = input.Genres.ElementAtOrDefault(1);
@@ -89,6 +98,7 @@ namespace FestivalOperationSystem.Views
                 WeeklyHoursNumericUpDown.Value = Math.Clamp(input.WeeklyHours, WeeklyHoursNumericUpDown.Minimum, WeeklyHoursNumericUpDown.Maximum);
             }
 
+            // A missing category becomes an empty box instead of null.
             StallNameTextBox.Text = input.StallName;
             Category1TextBox.Text = input.Categories.ElementAtOrDefault(0) ?? string.Empty;
             Category2TextBox.Text = input.Categories.ElementAtOrDefault(1) ?? string.Empty;
@@ -98,6 +108,8 @@ namespace FestivalOperationSystem.Views
         /// <summary>Collects the values from the boxes into a PersonInput for the controller.</summary>
         private PersonInput ReadInput()
         {
+            // Every box is read whatever the role; the controller only uses the fields of the chosen role.
+            // Number boxes cannot hold letters, so no parsing errors are possible here.
             return new PersonInput
             {
                 Role = SelectedRole,
@@ -131,13 +143,16 @@ namespace FestivalOperationSystem.Views
                 required.AddRange(new Control[] { StallNameTextBox, Category1TextBox, Category2TextBox, Category3TextBox });
             }
 
+            // Every box is checked (no early exit) so all missing fields are marked at once.
             bool allFilled = true;
             foreach (Control box in required)
             {
                 bool isEmpty = string.IsNullOrWhiteSpace(box.Text);
+                // An empty message removes the error icon from a box that is now filled in.
                 InputErrorProvider.SetError(box, isEmpty ? "This field is required." : string.Empty);
                 allFilled &= !isEmpty;
             }
+            // false keeps the dialog open so the user can fill in the marked boxes.
             return allFilled;
         }
 
@@ -147,6 +162,8 @@ namespace FestivalOperationSystem.Views
         /// </summary>
         private void SetWeeklyHoursRange(int min, int max)
         {
+            // Moving up (PartTime to FullTime): raise the maximum first, then the minimum.
+            // Moving down: lower the minimum first, then the maximum.
             if (min > WeeklyHoursNumericUpDown.Maximum)
             {
                 WeeklyHoursNumericUpDown.Maximum = max;
@@ -161,6 +178,7 @@ namespace FestivalOperationSystem.Views
 
         // ----- Event handlers -----
 
+        /// <summary>Shows the group of fields for the chosen role and hides the others.</summary>
         private void RoleComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             // Show only the box of fields that belongs to the chosen role.
@@ -169,6 +187,7 @@ namespace FestivalOperationSystem.Views
             VendorGroupBox.Visible = SelectedRole == PersonRole.Vendor;
         }
 
+        /// <summary>Updates the allowed weekly hours when the contract type changes.</summary>
         private void EmploymentTypeComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             // FullTime allows 25-40 hours, PartTime 1-24; the box clamps its value automatically.
@@ -176,6 +195,7 @@ namespace FestivalOperationSystem.Views
             SetWeeklyHoursRange(Crew.GetMinHours(type), Crew.GetMaxHours(type));
         }
 
+        /// <summary>Checks the email as soon as the user leaves the Email box.</summary>
         private void EmailTextBox_Leave(object sender, EventArgs e)
         {
             // Report a duplicate email straight away instead of waiting for Save.
@@ -183,10 +203,12 @@ namespace FestivalOperationSystem.Views
             {
                 return;
             }
+            // _personId lets an edited record keep its own email without an error.
             OperationResult result = _controller.CheckEmail(EmailTextBox.Text, _personId);
             InputErrorProvider.SetError(EmailTextBox, result.Success ? string.Empty : result.Message);
         }
 
+        /// <summary>Checks the required boxes, saves through the controller and closes on success.</summary>
         private void SaveButton_Click(object sender, EventArgs e)
         {
             if (!CheckRequiredFields())
@@ -194,6 +216,7 @@ namespace FestivalOperationSystem.Views
                 return;
             }
 
+            // _personId is 0 in add mode, so the same button either adds or updates.
             PersonInput input = ReadInput();
             OperationResult result = _personId == 0
                 ? _controller.AddPerson(input)
@@ -206,7 +229,9 @@ namespace FestivalOperationSystem.Views
                 return;
             }
 
+            // Confirm the save, including the new PersonID when a record was added.
             MessageBox.Show(this, result.Message, "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Setting DialogResult closes the dialog and tells MainForm to reload its list.
             DialogResult = DialogResult.OK;
         }
     }

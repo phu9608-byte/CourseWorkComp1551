@@ -6,6 +6,7 @@ namespace FestivalOperationSystem.Services
     /// </summary>
     public class BusinessRuleException : Exception
     {
+        // Thrown by PersonService; PersonController catches it and shows the message to the user.
         public BusinessRuleException(string message)
             : base(message)
         {

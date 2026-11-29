@@ -13,6 +13,7 @@ namespace FestivalOperationSystem.Repositories
         // Columns read for every person. The role-specific columns are NULL for the other roles.
         // {0} is the source of the People rows (the ActivePeople view or the People table)
         // and {1} is where DeletedAt comes from (the view has no such column, so active reads use NULL).
+        // LEFT JOIN keeps every person even though only one of the three role tables has a matching row.
         private const string SelectPeopleSql = @"
             SELECT p.PersonID, p.[Name], p.Telephone, p.Email, p.[Role], {1} AS DeletedAt,
                    pf.Fee, c.HourlyRate, c.EmploymentType, c.WeeklyHours, v.StallName
@@ -29,6 +30,9 @@ namespace FestivalOperationSystem.Repositories
         private static readonly string SelectAnySql =
             string.Format(SelectPeopleSql, "People", "p.DeletedAt");
 
+        // Connection string from DbConfig, passed in by Program.
+        // A new SqlConnection is opened for each call and disposed straight after;
+        // ADO.NET connection pooling reuses the real connection, so this stays fast.
         private readonly string _connectionString;
 
         /// <summary>Creates a repository that connects with the given connection string.</summary>
@@ -40,6 +44,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public List<Person> GetAll()
         {
+            // Reads every active person. Ordering by PersonID keeps the list stable,
+            // so the grid always shows records in the order they were added.
             return Run(connection => LoadPeople(connection, null,
                 SelectActiveSql + " ORDER BY p.PersonID"));
         }
@@ -47,6 +53,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public List<Person> GetByRole(PersonRole role)
         {
+            // Same query as GetAll with a WHERE on the role column.
+            // The role is sent as the @Role parameter, never joined into the SQL text.
             return Run(connection => LoadPeople(connection, null,
                 SelectActiveSql + " WHERE p.[Role] = @Role ORDER BY p.PersonID",
                 new SqlParameter("@Role", role.ToString())));
@@ -55,6 +63,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public Person? GetById(int personId)
         {
+            // Reads through the ActivePeople view, so a soft-deleted ID returns null
+            // and the service treats it exactly like an ID that does not exist.
             return Run(connection => LoadPeople(connection, null,
                 SelectActiveSql + " WHERE p.PersonID = @PersonID",
                 new SqlParameter("@PersonID", personId)).FirstOrDefault());
@@ -63,6 +73,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public List<Person> GetDeleted()
         {
+            // Deleted people are not in the view, so this reads the People table directly.
+            // The newest deletions come first, which is what the user usually looks for.
             return Run(connection => LoadPeople(connection, null,
                 SelectAnySql + " WHERE p.IsDeleted = 1 ORDER BY p.DeletedAt DESC"));
         }
@@ -70,6 +82,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public Person? FindByEmail(string email)
         {
+            // Searches the People table, not the view, on purpose: an email that belongs
+            // to a deleted person must still count as taken. Surrounding spaces are trimmed.
             // The database collation is case-insensitive, so "A@x.com" matches "a@x.com".
             return Run(connection => LoadPeople(connection, null,
                 SelectAnySql + " WHERE p.Email = @Email",
@@ -79,11 +93,15 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public List<string> GetGenres()
         {
+            // Genre names for the drop-down lists on the add / edit form, in alphabetical order.
+            // A simple reader loop is enough because only one column is read.
             return Run(connection =>
             {
                 List<string> genres = new List<string>();
+                // 'using' closes the reader as soon as it is no longer needed, even if an exception is thrown.
                 using SqlDataReader reader = CreateCommand(connection, null,
                     "SELECT GenreName FROM Genres ORDER BY GenreName").ExecuteReader();
+                // Read() moves to the next row and returns false after the last one.
                 while (reader.Read())
                 {
                     genres.Add(reader.GetString(0));
@@ -95,9 +113,12 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public int Add(Person person)
         {
+            // Adding a person writes to two or three tables (People, the role table and a link table).
+            // Running all of them in one transaction means a failure halfway leaves nothing half-saved.
             return RunInTransaction((connection, transaction) =>
             {
                 // 1. Shared fields. OUTPUT returns the ID generated by IDENTITY.
+                // IsDeleted is left to its DEFAULT 0, so every new record starts active.
                 int newId = (int)CreateCommand(connection, transaction,
                     @"INSERT INTO People ([Name], Telephone, Email, [Role])
                       OUTPUT INSERTED.PersonID
@@ -106,9 +127,11 @@ namespace FestivalOperationSystem.Repositories
                     new SqlParameter("@Telephone", person.Telephone),
                     new SqlParameter("@Email", person.Email),
                     new SqlParameter("@Role", person.Role.ToString())).ExecuteScalar()!;
+                // Copy the new ID back into the object so InsertRoleData can use it as the foreign key.
                 person.PersonId = newId;
 
                 // 2. Role-specific row and its link table rows.
+                // Same transaction, so the role row is only kept if the People row is.
                 InsertRoleData(connection, transaction, person);
                 return newId;
             });
@@ -117,6 +140,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public void Update(Person person)
         {
+            // "AND IsDeleted = 0" stops a deleted record from being changed by mistake.
+            // Like Add, an update touches several tables, so it runs inside a transaction.
             RunInTransaction((connection, transaction) =>
             {
                 CreateCommand(connection, transaction,
@@ -131,6 +156,7 @@ namespace FestivalOperationSystem.Repositories
                 // The role itself cannot change, so only this person's own role table is touched.
                 DeleteRoleData(connection, transaction, person);
                 InsertRoleData(connection, transaction, person);
+                // RunInTransaction needs a return value; Update has nothing useful to return.
                 return 0;
             });
         }
@@ -138,6 +164,8 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public void SoftDelete(int personId)
         {
+            // SYSDATETIME() takes the time from the database server, so every record uses the same clock.
+            // "AND IsDeleted = 0" keeps the original deletion time if the method is called twice.
             // Only flags the row: no DELETE statement runs, so the record can be restored later.
             Run(connection => CreateCommand(connection, null,
                 @"UPDATE People SET IsDeleted = 1, DeletedAt = SYSDATETIME()
@@ -148,6 +176,9 @@ namespace FestivalOperationSystem.Repositories
         /// <inheritdoc />
         public void Restore(int personId)
         {
+            // Both columns are cleared together: the CK_People_DeletedAt constraint rejects
+            // a row where IsDeleted and DeletedAt disagree.
+            // "AND IsDeleted = 1" makes restoring an active record do nothing.
             Run(connection => CreateCommand(connection, null,
                 @"UPDATE People SET IsDeleted = 0, DeletedAt = NULL
                   WHERE PersonID = @PersonID AND IsDeleted = 1",
@@ -161,9 +192,12 @@ namespace FestivalOperationSystem.Repositories
         private static List<Person> LoadPeople(SqlConnection connection, SqlTransaction? transaction,
             string sql, params SqlParameter[] parameters)
         {
+            // Step 1: read the main rows. The reader is closed at the end of the using block
+            // before the next queries run, because a connection allows only one open reader.
             List<Person> people = new List<Person>();
             using (SqlDataReader reader = CreateCommand(connection, transaction, sql, parameters).ExecuteReader())
             {
+                // Each row is one person; ReadPerson picks the subclass from the Role column.
                 while (reader.Read())
                 {
                     people.Add(ReadPerson(reader));
@@ -171,6 +205,7 @@ namespace FestivalOperationSystem.Repositories
             }
 
             // Genres and categories are loaded separately and matched by PersonID.
+            // Step 2: load all genre and category names with two queries, in alphabetical order.
             Dictionary<int, List<string>> genres = LoadNames(connection, transaction,
                 @"SELECT pg.PersonID, g.GenreName FROM PerformerGenres pg
                   JOIN Genres g ON g.GenreID = pg.GenreID ORDER BY g.GenreName");
@@ -178,6 +213,8 @@ namespace FestivalOperationSystem.Repositories
                 @"SELECT vc.PersonID, c.CategoryName FROM VendorCategories vc
                   JOIN Categories c ON c.CategoryID = vc.CategoryID ORDER BY c.CategoryName");
 
+            // Step 3: attach the names. Two extra queries in total are cheaper than one query per person.
+            // A person with no link rows (for example a crew member) simply keeps an empty list.
             foreach (Person person in people)
             {
                 if (person is Performer performer && genres.TryGetValue(person.PersonId, out List<string>? genreNames))
@@ -189,6 +226,7 @@ namespace FestivalOperationSystem.Repositories
                     vendor.SetCategories(categoryNames);
                 }
             }
+            // Every person now has their role data and, where relevant, their genres or categories.
             return people;
         }
 
@@ -198,12 +236,15 @@ namespace FestivalOperationSystem.Repositories
         /// </summary>
         private static Person ReadPerson(SqlDataReader reader)
         {
+            // Columns are read by name (GetOrdinal) rather than by position,
+            // so the SELECT list can change order without breaking this method.
             string name = reader.GetString(reader.GetOrdinal("Name"));
             string telephone = reader.GetString(reader.GetOrdinal("Telephone"));
             string email = reader.GetString(reader.GetOrdinal("Email"));
             PersonRole role = Enum.Parse<PersonRole>(reader.GetString(reader.GetOrdinal("Role")));
 
             // Genres and categories start empty and are attached afterwards by LoadPeople.
+            // The role column decides which constructor runs, so each row becomes the right subclass.
             Person person = role switch
             {
                 PersonRole.Performer => new Performer(name, telephone, email,
@@ -216,21 +257,28 @@ namespace FestivalOperationSystem.Repositories
                     reader.GetString(reader.GetOrdinal("StallName")), new List<string>())
             };
 
+            // The ID and the deletion state come from the database, not from user input,
+            // so they are set after construction instead of being constructor arguments.
             person.PersonId = reader.GetInt32(reader.GetOrdinal("PersonID"));
+            // Active reads return NULL here (the view has no DeletedAt column), so active people stay active.
             int deletedAtColumn = reader.GetOrdinal("DeletedAt");
             person.SetDeletionState(reader.IsDBNull(deletedAtColumn) ? null : reader.GetDateTime(deletedAtColumn));
+            // Genres and categories are still empty at this point; LoadPeople fills them in.
             return person;
         }
 
         /// <summary>Reads (PersonID, name) pairs into a lookup of names per person.</summary>
         private static Dictionary<int, List<string>> LoadNames(SqlConnection connection, SqlTransaction? transaction, string sql)
         {
+            // Key = PersonID, value = that person's names in the order the query returned them.
             Dictionary<int, List<string>> namesByPerson = new Dictionary<int, List<string>>();
             using (SqlDataReader reader = CreateCommand(connection, transaction, sql).ExecuteReader())
             {
+                // Column 0 is the PersonID and column 1 is the genre or category name.
                 while (reader.Read())
                 {
                     int personId = reader.GetInt32(0);
+                    // Rows arrive one name at a time; the first name for a person creates their list.
                     if (!namesByPerson.ContainsKey(personId))
                     {
                         namesByPerson[personId] = new List<string>();
@@ -238,19 +286,24 @@ namespace FestivalOperationSystem.Repositories
                     namesByPerson[personId].Add(reader.GetString(1));
                 }
             }
+            // People with no names are simply missing from the dictionary.
             return namesByPerson;
         }
 
         /// <summary>Inserts the role table row, plus genre or category links, for a person who already has an ID.</summary>
         private static void InsertRoleData(SqlConnection connection, SqlTransaction transaction, Person person)
         {
+            // Writing an object into tables has to know its concrete type, so a type switch
+            // is acceptable here in the data layer. Display code relies on polymorphism instead.
             SqlParameter id = new SqlParameter("@PersonID", person.PersonId);
             switch (person)
             {
+                // A performer needs a Performers row plus one PerformerGenres row per genre.
                 case Performer performer:
                     CreateCommand(connection, transaction,
                         "INSERT INTO Performers (PersonID, Fee) VALUES (@PersonID, @Fee)",
                         id, new SqlParameter("@Fee", performer.Fee)).ExecuteNonQuery();
+                    // One link row per genre. A genre name seen for the first time is added to Genres.
                     foreach (string genre in performer.Genres)
                     {
                         int genreId = GetOrCreateId(connection, transaction, "Genres", "GenreID", "GenreName", genre);
@@ -261,6 +314,7 @@ namespace FestivalOperationSystem.Repositories
                     }
                     break;
 
+                // Crew has no link table: hourly rate, contract type and hours all fit in one row.
                 case Crew crew:
                     CreateCommand(connection, transaction,
                         @"INSERT INTO Crew (PersonID, HourlyRate, EmploymentType, WeeklyHours)
@@ -271,10 +325,12 @@ namespace FestivalOperationSystem.Repositories
                         new SqlParameter("@WeeklyHours", crew.WeeklyHours)).ExecuteNonQuery();
                     break;
 
+                // A vendor needs a Vendors row plus one VendorCategories row per category.
                 case Vendor vendor:
                     CreateCommand(connection, transaction,
                         "INSERT INTO Vendors (PersonID, StallName) VALUES (@PersonID, @StallName)",
                         id, new SqlParameter("@StallName", vendor.StallName)).ExecuteNonQuery();
+                    // One link row per category; a new category name is created on the fly.
                     foreach (string category in vendor.Categories)
                     {
                         int categoryId = GetOrCreateId(connection, transaction, "Categories", "CategoryID", "CategoryName", category);
@@ -305,6 +361,8 @@ namespace FestivalOperationSystem.Repositories
                     "DELETE FROM Vendors WHERE PersonID = @PersonID"
                 }
             };
+            // Every statement runs in the caller's transaction, so if the insert that follows fails
+            // the rollback puts the old role data back.
             foreach (string sql in statements)
             {
                 CreateCommand(connection, transaction, sql, new SqlParameter("@PersonID", person.PersonId)).ExecuteNonQuery();
@@ -318,6 +376,8 @@ namespace FestivalOperationSystem.Repositories
         private static int GetOrCreateId(SqlConnection connection, SqlTransaction transaction,
             string table, string idColumn, string nameColumn, string name)
         {
+            // Look the name up first. The UNIQUE constraint on the name column guarantees
+            // at most one match, so ExecuteScalar returns that ID or null.
             object? existingId = CreateCommand(connection, transaction,
                 $"SELECT {idColumn} FROM {table} WHERE {nameColumn} = @Name",
                 new SqlParameter("@Name", name)).ExecuteScalar();
@@ -325,6 +385,7 @@ namespace FestivalOperationSystem.Repositories
             {
                 return (int)existingId;
             }
+            // Not found: insert the name and read its new ID back with OUTPUT INSERTED.
             return (int)CreateCommand(connection, transaction,
                 $"INSERT INTO {table} ({nameColumn}) OUTPUT INSERTED.{idColumn} VALUES (@Name)",
                 new SqlParameter("@Name", name)).ExecuteScalar()!;
@@ -334,8 +395,11 @@ namespace FestivalOperationSystem.Repositories
         private static SqlCommand CreateCommand(SqlConnection connection, SqlTransaction? transaction,
             string sql, params SqlParameter[] parameters)
         {
+            // A null transaction is allowed and simply means "no transaction".
             SqlCommand command = new SqlCommand(sql, connection, transaction);
+            // Parameters travel separately from the SQL text, which is what prevents SQL injection.
             command.Parameters.AddRange(parameters);
+            // The caller decides whether to run it with ExecuteReader, ExecuteScalar or ExecuteNonQuery.
             return command;
         }
 
@@ -344,10 +408,14 @@ namespace FestivalOperationSystem.Repositories
         {
             try
             {
+                // 'using' closes the connection when the work is done, even if it fails.
                 using SqlConnection connection = new SqlConnection(_connectionString);
+                // Opening fails if SQL Server is not running; that SqlException is caught below.
                 connection.Open();
                 return work(connection);
             }
+            // SqlException is wrapped so the layers above never depend on SQL Server types;
+            // they only need to know about DataAccessException.
             catch (SqlException ex)
             {
                 throw new DataAccessException("The database could not be reached or rejected the change. " + ex.Message, ex);
@@ -362,16 +430,21 @@ namespace FestivalOperationSystem.Repositories
         {
             return Run(connection =>
             {
+                // Every command created inside 'work' joins this transaction through CreateCommand.
                 using SqlTransaction transaction = connection.BeginTransaction();
                 try
                 {
+                    // Run all the statements of this unit of work.
                     T result = work(connection, transaction);
+                    // Reached only when every statement succeeded: make all the changes permanent at once.
                     transaction.Commit();
                     return result;
                 }
                 catch
                 {
+                    // Undo every statement of this unit of work, then rethrow so Run can wrap the error.
                     transaction.Rollback();
+                    // 'throw;' (not 'throw ex;') keeps the original stack trace for debugging.
                     throw;
                 }
             });

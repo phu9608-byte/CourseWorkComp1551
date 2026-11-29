@@ -5,6 +5,7 @@ namespace FestivalOperationSystem.Services
     /// </summary>
     public static class BusinessRules
     {
+        // Keeping the numbers here means a rule change needs one edit, not a search through the code.
         /// <summary>Every performer must have exactly this many different genres.</summary>
         public const int RequiredGenreCount = 2;
 

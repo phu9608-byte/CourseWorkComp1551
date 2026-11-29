@@ -18,6 +18,7 @@ namespace FestivalOperationSystem.Models
         // Optional leading +, then 7 to 15 digits (spaces and dashes are removed first).
         private static readonly Regex TelephonePattern = new Regex(@"^\+?\d{7,15}$");
 
+        // Private backing fields: every change goes through a property that validates the value first.
         private int _personId;
         private string _name = string.Empty;
         private string _telephone = string.Empty;
@@ -68,6 +69,7 @@ namespace FestivalOperationSystem.Models
             set
             {
                 string telephone = RequireText(value, "Telephone", 20);
+                // Spaces and dashes are allowed when typing, but are ignored when counting digits.
                 string digitsOnly = telephone.Replace(" ", "").Replace("-", "");
                 if (!TelephonePattern.IsMatch(digitsOnly))
                 {
@@ -85,6 +87,7 @@ namespace FestivalOperationSystem.Models
             get => _email;
             set
             {
+                // 255 matches the size of the People.Email column.
                 string email = RequireText(value, "Email", 255).ToLowerInvariant();
                 if (!EmailPattern.IsMatch(email))
                 {
@@ -115,6 +118,7 @@ namespace FestivalOperationSystem.Models
         /// </summary>
         public virtual decimal EstimateCost()
         {
+            // Base value: a role with no cost to the festival (a vendor) returns nothing.
             return 0m;
         }
 
@@ -124,6 +128,7 @@ namespace FestivalOperationSystem.Models
         /// </summary>
         public void SetDeletionState(DateTime? deletedAt)
         {
+            // IsDeleted is derived from the date, so the two values can never disagree.
             IsDeleted = deletedAt.HasValue;
             DeletedAt = deletedAt;
         }
@@ -131,6 +136,7 @@ namespace FestivalOperationSystem.Models
         /// <summary>One-line summary used in confirmation messages, e.g. "#3 Mark Davis (Crew)".</summary>
         public override string ToString()
         {
+            // Role is abstract, so each subclass shows its own role name here.
             return $"#{PersonId} {Name} ({Role})";
         }
 
@@ -140,6 +146,7 @@ namespace FestivalOperationSystem.Models
         /// </summary>
         protected static string RequireText(string? value, string fieldName, int maxLength)
         {
+            // Null is treated like an empty box; spaces at either end are removed before checking.
             string text = (value ?? string.Empty).Trim();
             if (text.Length == 0)
             {
@@ -159,6 +166,7 @@ namespace FestivalOperationSystem.Models
         protected static List<string> CleanNames(IEnumerable<string> names, string fieldName, int maxLength)
         {
             List<string> cleaned = new List<string>();
+            // Each name goes through RequireText, so an empty genre or category is rejected.
             foreach (string name in names)
             {
                 cleaned.Add(RequireText(name, fieldName, maxLength));

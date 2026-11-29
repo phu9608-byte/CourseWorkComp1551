@@ -11,6 +11,7 @@ namespace FestivalOperationSystem.Models
         /// <summary>Longest genre name the Genres.GenreName column can hold.</summary>
         public const int MaxGenreLength = 50;
 
+        // Private fields: outside code can only change them through Fee and SetGenres, which validate.
         private decimal _fee;
         private List<string> _genres = new List<string>();
 
@@ -18,6 +19,7 @@ namespace FestivalOperationSystem.Models
         public Performer(string name, string telephone, string email, decimal fee, IEnumerable<string> genres)
             : base(name, telephone, email)
         {
+            // Assign through the property and SetGenres so the constructor runs the same checks as later changes.
             Fee = fee;
             SetGenres(genres);
         }
@@ -31,6 +33,7 @@ namespace FestivalOperationSystem.Models
             get => _fee;
             set
             {
+                // A fee of 0 is allowed (for example an unpaid charity act); a negative fee is not.
                 if (value < 0)
                 {
                     throw new ArgumentException("Fee cannot be negative.");
@@ -48,6 +51,7 @@ namespace FestivalOperationSystem.Models
         /// <summary>Replaces the genre list after trimming and checking each name.</summary>
         public void SetGenres(IEnumerable<string> genres)
         {
+            // The exact number of genres (two) is a business rule, so PersonService checks it, not the Model.
             _genres = CleanNames(genres, "Genre", MaxGenreLength);
         }
 
@@ -60,6 +64,7 @@ namespace FestivalOperationSystem.Models
         /// <summary>A performer costs their fee.</summary>
         public override decimal EstimateCost()
         {
+            // The fee is a one-off payment, so it is the whole cost of the performer.
             return Fee;
         }
     }

@@ -12,6 +12,7 @@ namespace FestivalOperationSystem.Controllers
     /// </summary>
     public class PersonController
     {
+        // The controller only knows the service interface; it never talks to the repository directly.
         private readonly IPersonService _service;
 
         /// <summary>Creates the controller on top of the business layer.</summary>
@@ -23,12 +24,14 @@ namespace FestivalOperationSystem.Controllers
         /// <summary>Active people for the main list; role = null means all roles.</summary>
         public OperationResult<List<Person>> GetPeople(PersonRole? role)
         {
+            // Forms never catch exceptions: Run turns every expected error into a failed result.
             return Run(() => _service.GetPeople(role));
         }
 
         /// <summary>Looks up an active person, used before editing or deleting by PersonID.</summary>
         public OperationResult<Person> GetPerson(int personId)
         {
+            // Used by Delete so the confirmation question can show the person's name and role.
             return Run(() => _service.GetPerson(personId));
         }
 
@@ -38,12 +41,15 @@ namespace FestivalOperationSystem.Controllers
         /// </summary>
         public OperationResult<PersonInput> GetPersonInput(int personId)
         {
+            // The edit form needs plain values, not a Person object, so the conversion happens here.
             return Run(() => ToInput(_service.GetPerson(personId)));
         }
 
         /// <summary>Adds a new person from the form input and returns the new ID.</summary>
         public OperationResult<int> AddPerson(PersonInput input)
         {
+            // BuildPerson runs inside Run, so an invalid value (ArgumentException) is reported, not thrown.
+            // On success the message is replaced with one that tells the user the new PersonID.
             OperationResult<int> result = Run(() => _service.AddPerson(BuildPerson(input)));
             return result.Success
                 ? OperationResult<int>.Ok(result.Value, $"Record added with PersonID {result.Value}.")
@@ -55,9 +61,12 @@ namespace FestivalOperationSystem.Controllers
         {
             return Run(() =>
             {
+                // The ID is not part of PersonInput, so it is set on the new object before saving.
                 Person person = BuildPerson(input);
                 person.PersonId = personId;
+                // The service rejects a changed role, a taken email or a wrong number of genres or categories.
                 _service.UpdatePerson(person);
+                // The returned text becomes the success message shown by the form.
                 return $"Record #{personId} updated.";
             });
         }
@@ -67,6 +76,7 @@ namespace FestivalOperationSystem.Controllers
         {
             return Run(() =>
             {
+                // Soft delete: the row stays in the database with IsDeleted = 1 and can be restored.
                 _service.DeletePerson(personId);
                 return $"Record #{personId} deleted. It can be restored from View > Deleted records.";
             });
@@ -75,6 +85,7 @@ namespace FestivalOperationSystem.Controllers
         /// <summary>Soft-deleted people for the deleted records window.</summary>
         public OperationResult<List<Person>> GetDeletedPeople()
         {
+            // Deleted people come from the People table, because the ActivePeople view hides them.
             return Run(() => _service.GetDeletedPeople());
         }
 
@@ -83,6 +94,7 @@ namespace FestivalOperationSystem.Controllers
         {
             return Run(() =>
             {
+                // The service checks that the record really is in the deleted list.
                 _service.RestorePerson(personId);
                 return $"Record #{personId} restored.";
             });
@@ -91,6 +103,7 @@ namespace FestivalOperationSystem.Controllers
         /// <summary>Genre names for the drop-down lists on the add / edit form.</summary>
         public OperationResult<List<string>> GetGenres()
         {
+            // If the genres cannot be loaded, the form shows the message and the lists stay empty.
             return Run(() => _service.GetGenres());
         }
 
@@ -102,6 +115,7 @@ namespace FestivalOperationSystem.Controllers
         {
             return Run(() =>
             {
+                // An empty message on success lets the form simply clear the error icon.
                 _service.CheckEmailAvailable(email, excludePersonId);
                 return string.Empty;
             });
@@ -114,6 +128,8 @@ namespace FestivalOperationSystem.Controllers
         /// </summary>
         private static Person BuildPerson(PersonInput input)
         {
+            // Building objects from raw input has to choose a subclass, so a switch on the role is used here.
+            // Display code elsewhere relies on polymorphism (GetRoleDetails) instead of switches.
             return input.Role switch
             {
                 PersonRole.Performer => new Performer(input.Name, input.Telephone, input.Email,
@@ -128,6 +144,7 @@ namespace FestivalOperationSystem.Controllers
         /// <summary>The reverse of <see cref="BuildPerson"/>: copies a person's values into a PersonInput.</summary>
         private static PersonInput ToInput(Person person)
         {
+            // Shared fields first; the switch below copies the role-specific ones.
             PersonInput input = new PersonInput
             {
                 Role = person.Role,
@@ -135,6 +152,7 @@ namespace FestivalOperationSystem.Controllers
                 Telephone = person.Telephone,
                 Email = person.Email
             };
+            // Only the fields of the person's own role are copied; the others keep their default values.
             switch (person)
             {
                 case Performer performer:
@@ -151,6 +169,7 @@ namespace FestivalOperationSystem.Controllers
                     input.Categories = vendor.Categories.ToList();
                     break;
             }
+            // The edit form receives this object and fills its boxes from it.
             return input;
         }
 
@@ -162,6 +181,7 @@ namespace FestivalOperationSystem.Controllers
         {
             try
             {
+                // Any other exception type would be a programming error; it is left to the global handler in Program.
                 T value = action();
                 // When the action returns a message (string), use it as the success message.
                 return OperationResult<T>.Ok(value, value as string ?? string.Empty);

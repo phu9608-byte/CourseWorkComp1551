@@ -6,6 +6,7 @@ namespace FestivalOperationSystem.Models
     /// </summary>
     public enum EmploymentType
     {
+        // The names match the values allowed by the CK_Crew_EmploymentType constraint in the database.
         FullTime,
         PartTime
     }

@@ -6,6 +6,7 @@ namespace FestivalOperationSystem.Repositories
     /// </summary>
     public class DataAccessException : Exception
     {
+        // Wraps SqlException so the service and controller do not depend on SQL Server types.
         public DataAccessException(string message, Exception innerException)
             : base(message, innerException)
         {
