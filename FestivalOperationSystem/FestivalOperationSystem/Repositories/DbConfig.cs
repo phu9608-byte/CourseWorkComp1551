@@ -2,12 +2,16 @@ namespace FestivalOperationSystem.Repositories
 {
     /// <summary>
     /// Database connection settings, kept in one place.
-    /// To run on another SQL Server, change only the Server part of this string,
-    /// e.g. "Server=.\SQLEXPRESS;..." for SQL Server Express.
+    /// Points at SQL Server running in the Docker container "sqlserver-container" (port 1433),
+    /// logging in with the SQL "sa" account because Windows login does not work with a container.
+    /// To use LocalDB instead, swap in:
+    /// "Server=(localdb)\MSSQLLocalDB;Database=Comp1551Coursework;Integrated Security=true;TrustServerCertificate=true"
     /// </summary>
     public static class DbConfig
     {
+        // A constant in a .cs file, because only the .cs files are submitted (no separate config file).
+        // TrustServerCertificate=true is needed because the container uses a self-signed certificate.
         public const string ConnectionString =
-            @"Server=(localdb)\MSSQLLocalDB;Database=Comp1551Coursework;Integrated Security=true;TrustServerCertificate=true";
+            @"Server=localhost,1433;Database=Comp1551Coursework;User Id=sa;Password=Phu20012006.;TrustServerCertificate=true";
     }
 }
