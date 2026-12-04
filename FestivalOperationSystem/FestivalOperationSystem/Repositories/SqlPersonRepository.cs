@@ -91,6 +91,28 @@ namespace FestivalOperationSystem.Repositories
         }
 
         /// <inheritdoc />
+        public List<Person> Search(string searchText)
+        {
+            // LIKE '%ann%' finds "ann" anywhere in the text, so "ann" matches "Joanna" and "anna@...".
+            // The database collation is case-insensitive, so "ANN" finds the same rows.
+            // Reading from ActivePeople (SelectActiveSql) keeps soft-deleted people out of the results.
+            string pattern = "%" + EscapeLikeWildcards(searchText.Trim()) + "%";
+            return Run(connection => LoadPeople(connection, null,
+                SelectActiveSql + " WHERE p.[Name] LIKE @Pattern OR p.Email LIKE @Pattern ORDER BY p.PersonID",
+                new SqlParameter("@Pattern", pattern)));
+        }
+
+        /// <summary>
+        /// In a LIKE pattern, % _ and [ have special meanings. Wrapping them in [ ] makes SQL Server
+        /// treat them as ordinary characters, so searching for "50%" looks for the text "50%".
+        /// </summary>
+        private static string EscapeLikeWildcards(string text)
+        {
+            // '[' must be replaced first, otherwise the brackets added below would be escaped again.
+            return text.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+        }
+
+        /// <inheritdoc />
         public List<string> GetGenres()
         {
             // Genre names for the drop-down lists on the add / edit form, in alphabetical order.

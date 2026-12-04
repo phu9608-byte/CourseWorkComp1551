@@ -11,6 +11,18 @@ namespace FestivalOperationSystem.Services
         /// <summary>Active people, either all of them (role = null) or only one role.</summary>
         List<Person> GetPeople(PersonRole? role);
 
+        /// <summary>
+        /// Active people whose name or email contains the search text, optionally limited to one role.
+        /// Empty search text returns the same list as <see cref="GetPeople"/>. Extension feature: search.
+        /// </summary>
+        List<Person> SearchPeople(string searchText, PersonRole? role);
+
+        /// <summary>
+        /// Totals and counts for the cost report, worked out from every active person.
+        /// Extension feature: report.
+        /// </summary>
+        CostReport GetCostReport();
+
         /// <summary>An active person by ID. Throws <see cref="NotFoundException"/> if there is none.</summary>
         Person GetPerson(int personId);
 

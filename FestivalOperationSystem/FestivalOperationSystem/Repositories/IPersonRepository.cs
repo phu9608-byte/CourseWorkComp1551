@@ -26,6 +26,12 @@ namespace FestivalOperationSystem.Repositories
         /// </summary>
         Person? FindByEmail(string email);
 
+        /// <summary>
+        /// Active people whose name or email contains the search text (partial match, case ignored),
+        /// ordered by ID. Extension feature: search.
+        /// </summary>
+        List<Person> Search(string searchText);
+
         /// <summary>Names of all music genres in the Genres table, in alphabetical order.</summary>
         List<string> GetGenres();
 

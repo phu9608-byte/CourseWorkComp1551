@@ -28,6 +28,61 @@ namespace FestivalOperationSystem.Services
         }
 
         /// <inheritdoc />
+        public List<Person> SearchPeople(string searchText, PersonRole? role)
+        {
+            // No search text: behave exactly like the normal list, so the form can always call this method.
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                return GetPeople(role);
+            }
+
+            // The repository finds matches in every role; the role filter is applied here,
+            // so search and the role drop-down can be used together (e.g. "ann" among Crew only).
+            List<Person> matches = _repository.Search(searchText);
+            return role.HasValue
+                ? matches.Where(person => person.Role == role.Value).ToList()
+                : matches;
+        }
+
+        /// <inheritdoc />
+        public CostReport GetCostReport()
+        {
+            // The report covers every active person; soft-deleted people are not part of the festival any more.
+            List<Person> people = _repository.GetAll();
+            CostReport report = new CostReport();
+
+            // Count and cost per role. Polymorphism: EstimateCost() runs the version of the person's own class
+            // (a performer's fee, a crew member's hourly rate x weekly hours, 0 for a vendor),
+            // so this loop adds up costs without ever checking which kind of person it has.
+            foreach (PersonRole role in Enum.GetValues<PersonRole>())
+            {
+                List<Person> peopleInRole = people.Where(person => person.Role == role).ToList();
+                report.PeopleByRole[role] = peopleInRole.Count;
+                report.CostByRole[role] = peopleInRole.Sum(person => person.EstimateCost());
+            }
+
+            // How many performers play each genre. A performer with two genres is counted once in each.
+            foreach (Performer performer in people.OfType<Performer>())
+            {
+                foreach (string genre in performer.Genres)
+                {
+                    report.PerformersByGenre[genre] = report.PerformersByGenre.GetValueOrDefault(genre) + 1;
+                }
+            }
+
+            // How many vendors sell each product category, counted the same way.
+            foreach (Vendor vendor in people.OfType<Vendor>())
+            {
+                foreach (string category in vendor.Categories)
+                {
+                    report.VendorsByCategory[category] = report.VendorsByCategory.GetValueOrDefault(category) + 1;
+                }
+            }
+
+            return report;
+        }
+
+        /// <inheritdoc />
         public Person GetPerson(int personId)
         {
             // Deleted people are treated exactly like IDs that do not exist.

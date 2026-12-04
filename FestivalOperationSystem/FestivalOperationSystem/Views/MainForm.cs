@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using FestivalOperationSystem.Controllers;
 using FestivalOperationSystem.Models;
 
@@ -20,10 +21,18 @@ namespace FestivalOperationSystem.Views
             _controller = controller;
 
             // Role filter: "All" first, then one entry per role.
-            RoleComboBox.Items.Add("All");
+            roleComboBox.Items.Add("All");
             foreach (PersonRole role in Enum.GetValues<PersonRole>())
             {
-                RoleComboBox.Items.Add(role);
+                roleComboBox.Items.Add(role);
+            }
+
+            // Extension feature: sort. Clicking a column header sorts the grid by that column;
+            // clicking it again reverses the order. Automatic mode lets the DataGridView do the sorting itself.
+            // The ID cells hold int values, so IDs sort as numbers (2 before 10), not as text.
+            foreach (DataGridViewColumn column in peopleDataGridView.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.Automatic;
             }
         }
 
@@ -31,18 +40,20 @@ namespace FestivalOperationSystem.Views
         private void MainForm_Load(object sender, EventArgs e)
         {
             // Selecting "All" fires RoleComboBox_SelectedIndexChanged, which loads the list.
-            RoleComboBox.SelectedIndex = 0;
+            roleComboBox.SelectedIndex = 0;
         }
 
-        /// <summary>Reloads the grid for the selected role.</summary>
+        /// <summary>Reloads the grid for the selected role and the text in the search box.</summary>
         private void LoadPeople()
         {
-            OperationResult<List<Person>> result = _controller.GetPeople(GetSelectedRole());
+            // An empty search box simply means "no search"; the controller then returns the normal list.
+            string searchText = searchTextBox.Text.Trim();
+            OperationResult<List<Person>> result = _controller.FindPeople(GetSelectedRole(), searchText);
             // Clear the grid even when loading fails, so it never shows out-of-date rows.
-            PeopleDataGridView.Rows.Clear();
+            peopleDataGridView.Rows.Clear();
             if (!result.Success)
             {
-                StatusLabel.Text = "Could not load records.";
+                statusLabel.Text = "Could not load records.";
                 ShowError(result.Message);
                 return;
             }
@@ -51,18 +62,66 @@ namespace FestivalOperationSystem.Views
             // so this loop never needs to check which kind of person it has.
             foreach (Person person in result.Value)
             {
-                PeopleDataGridView.Rows.Add(person.PersonId, person.Name, person.Role,
+                peopleDataGridView.Rows.Add(person.PersonId, person.Name, person.Role,
                     person.Telephone, person.Email, person.GetRoleDetails());
             }
-            // The status bar shows how many records match the current filter.
-            StatusLabel.Text = result.Value.Count == 0 ? "No records found." : $"{result.Value.Count} record(s)";
+            // Reloading adds rows in ID order, so if the user had sorted by a column, sort again by it.
+            ReapplySort();
+
+            // The status bar shows how many records match the current filter (and search, if any).
+            string searchInfo = searchText.Length > 0 ? $" matching \"{searchText}\"" : string.Empty;
+            statusLabel.Text = result.Value.Count == 0
+                ? $"No records found{searchInfo}."
+                : $"{result.Value.Count} record(s){searchInfo}";
+        }
+
+        /// <summary>Sorts the grid again by the column the user last clicked, if any.</summary>
+        private void ReapplySort()
+        {
+            DataGridViewColumn? sortedColumn = peopleDataGridView.SortedColumn;
+            if (sortedColumn == null)
+            {
+                return;
+            }
+            // SortOrder (what the grid remembers) and ListSortDirection (what Sort() needs) are different enums.
+            ListSortDirection direction = peopleDataGridView.SortOrder == SortOrder.Descending
+                ? ListSortDirection.Descending
+                : ListSortDirection.Ascending;
+            peopleDataGridView.Sort(sortedColumn, direction);
+        }
+
+        /// <summary>Asks where to save, then exports the list currently on screen to a CSV file.</summary>
+        private void ExportToCsv()
+        {
+            // The dialog only chooses the file; the controller builds and writes it.
+            using SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Export records to CSV",
+                Filter = "CSV files (*.csv)|*.csv",
+                FileName = $"festival-records-{DateTime.Now:yyyy-MM-dd}.csv"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            // Same role filter and search text as the grid, so the file matches what the user sees.
+            OperationResult result = _controller.ExportToCsv(dialog.FileName, GetSelectedRole(), searchTextBox.Text.Trim());
+            if (result.Success)
+            {
+                ShowInfo(result.Message);
+            }
+            else
+            {
+                ShowError(result.Message);
+            }
         }
 
         /// <summary>The role chosen in the filter, or null for "All".</summary>
         private PersonRole? GetSelectedRole()
         {
             // The first entry is the text "All", so any item that is not a PersonRole means no filter.
-            return RoleComboBox.SelectedItem is PersonRole role ? role : null;
+            return roleComboBox.SelectedItem is PersonRole role ? role : null;
         }
 
         /// <summary>Opens the add dialog and refreshes the list if a record was saved.</summary>
@@ -81,7 +140,7 @@ namespace FestivalOperationSystem.Views
         {
             // The ID comes from the PersonID box, which the user can type into or fill by clicking a row.
             // The controller checks it first, so an unknown or deleted ID shows "Record not found".
-            int personId = (int)PersonIdNumericUpDown.Value;
+            int personId = (int)personIdNumericUpDown.Value;
             OperationResult<PersonInput> result = _controller.GetPersonInput(personId);
             if (!result.Success)
             {
@@ -101,7 +160,7 @@ namespace FestivalOperationSystem.Views
         private void DeletePerson()
         {
             // Look the person up first so the confirmation question can show their name and role.
-            int personId = (int)PersonIdNumericUpDown.Value;
+            int personId = (int)personIdNumericUpDown.Value;
             OperationResult<Person> found = _controller.GetPerson(personId);
             if (!found.Success)
             {
@@ -156,11 +215,11 @@ namespace FestivalOperationSystem.Views
         {
             // Clicking a row copies its ID into the PersonID box.
             // SelectedRows is used because CurrentRow still points at the old row while this event runs.
-            if (PeopleDataGridView.SelectedRows.Count > 0
-                && PeopleDataGridView.SelectedRows[0].Cells[IdColumn.Index].Value is int personId)
+            if (peopleDataGridView.SelectedRows.Count > 0
+                && peopleDataGridView.SelectedRows[0].Cells[idColumn.Index].Value is int personId)
             {
                 // The ID box is a NumericUpDown, so it can only ever hold a whole number.
-                PersonIdNumericUpDown.Value = personId;
+                personIdNumericUpDown.Value = personId;
             }
         }
 
@@ -183,10 +242,10 @@ namespace FestivalOperationSystem.Views
         private void DeleteMenuItem_Click(object sender, EventArgs e) => DeletePerson();
 
         // View menu: each item selects the matching entry in the role filter.
-        private void AllRecordsMenuItem_Click(object sender, EventArgs e) => RoleComboBox.SelectedIndex = 0;
-        private void PerformersMenuItem_Click(object sender, EventArgs e) => RoleComboBox.SelectedItem = PersonRole.Performer;
-        private void CrewMenuItem_Click(object sender, EventArgs e) => RoleComboBox.SelectedItem = PersonRole.Crew;
-        private void VendorsMenuItem_Click(object sender, EventArgs e) => RoleComboBox.SelectedItem = PersonRole.Vendor;
+        private void AllRecordsMenuItem_Click(object sender, EventArgs e) => roleComboBox.SelectedIndex = 0;
+        private void PerformersMenuItem_Click(object sender, EventArgs e) => roleComboBox.SelectedItem = PersonRole.Performer;
+        private void CrewMenuItem_Click(object sender, EventArgs e) => roleComboBox.SelectedItem = PersonRole.Crew;
+        private void VendorsMenuItem_Click(object sender, EventArgs e) => roleComboBox.SelectedItem = PersonRole.Vendor;
 
         /// <summary>Opens the deleted records window as a dialog.</summary>
         private void DeletedRecordsMenuItem_Click(object sender, EventArgs e)
@@ -197,6 +256,42 @@ namespace FestivalOperationSystem.Views
             // Restored records must reappear in the main list.
             LoadPeople();
         }
+
+        // ----- Extension features: search, cost report, export to CSV -----
+
+        /// <summary>Search button: reload the list using the text in the search box.</summary>
+        private void SearchButton_Click(object sender, EventArgs e) => LoadPeople();
+
+        /// <summary>Clear button: empty the search box and show the full list again.</summary>
+        private void ClearSearchButton_Click(object sender, EventArgs e)
+        {
+            searchTextBox.Clear();
+            LoadPeople();
+        }
+
+        /// <summary>Pressing Enter in the search box searches straight away.</summary>
+        private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                // Stops Windows playing the "ding" sound for Enter in a single-line text box.
+                e.SuppressKeyPress = true;
+                LoadPeople();
+            }
+        }
+
+        /// <summary>Tools > Search: put the cursor in the search box.</summary>
+        private void SearchMenuItem_Click(object sender, EventArgs e) => searchTextBox.Focus();
+
+        /// <summary>Tools > Cost report: opens the report window as a dialog.</summary>
+        private void CostReportMenuItem_Click(object sender, EventArgs e)
+        {
+            using CostReportForm form = new CostReportForm(_controller);
+            form.ShowDialog(this);
+        }
+
+        /// <summary>File > Export to CSV.</summary>
+        private void ExportCsvMenuItem_Click(object sender, EventArgs e) => ExportToCsv();
 
         /// <summary>File > Exit: closing the main window ends the application.</summary>
         private void ExitMenuItem_Click(object sender, EventArgs e)

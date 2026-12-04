@@ -28,6 +28,36 @@ namespace FestivalOperationSystem.Controllers
             return Run(() => _service.GetPeople(role));
         }
 
+        /// <summary>
+        /// The list for the main window: the chosen role (null = all roles) and, when the search box
+        /// is not empty, only people whose name or email contains the search text.
+        /// </summary>
+        public OperationResult<List<Person>> FindPeople(PersonRole? role, string searchText)
+        {
+            // One method for both cases keeps the form simple: it always calls FindPeople.
+            return Run(() => _service.SearchPeople(searchText, role));
+        }
+
+        /// <summary>Totals and counts for the cost report window.</summary>
+        public OperationResult<CostReport> GetCostReport()
+        {
+            return Run(() => _service.GetCostReport());
+        }
+
+        /// <summary>
+        /// Saves the list the user is looking at (same role filter and search text) to a CSV file.
+        /// The form only chooses the file path; building and writing the file happens below the View.
+        /// </summary>
+        public OperationResult ExportToCsv(string filePath, PersonRole? role, string searchText)
+        {
+            return Run(() =>
+            {
+                List<Person> people = _service.SearchPeople(searchText, role);
+                CsvExporter.WriteFile(filePath, people);
+                return $"{people.Count} record(s) exported to {Path.GetFileName(filePath)}.";
+            });
+        }
+
         /// <summary>Looks up an active person, used before editing or deleting by PersonID.</summary>
         public OperationResult<Person> GetPerson(int personId)
         {
@@ -201,6 +231,14 @@ namespace FestivalOperationSystem.Controllers
             catch (DataAccessException ex)      // database unreachable or command rejected
             {
                 return OperationResult<T>.Fail(ex.Message);
+            }
+            catch (IOException ex)              // CSV file could not be written, e.g. it is open in Excel
+            {
+                return OperationResult<T>.Fail("The file could not be saved. " + ex.Message);
+            }
+            catch (UnauthorizedAccessException ex) // no permission to write to the chosen folder
+            {
+                return OperationResult<T>.Fail("The file could not be saved. " + ex.Message);
             }
         }
     }
