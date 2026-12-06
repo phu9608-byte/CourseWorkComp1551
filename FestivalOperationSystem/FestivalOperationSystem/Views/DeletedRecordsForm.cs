@@ -23,10 +23,10 @@ namespace FestivalOperationSystem.Views
         {
             OperationResult<List<Person>> result = _controller.GetDeletedPeople();
             // Clear first so the grid never mixes old and new rows.
-            DeletedDataGridView.Rows.Clear();
+            deletedDataGridView.Rows.Clear();
             if (!result.Success)
             {
-                SummaryLabel.Text = "Could not load deleted records.";
+                summaryLabel.Text = "Could not load deleted records.";
                 MessageBox.Show(this, result.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -34,11 +34,11 @@ namespace FestivalOperationSystem.Views
             // The Deleted at column shows when each record was removed (day/month/year, 24-hour clock).
             foreach (Person person in result.Value)
             {
-                DeletedDataGridView.Rows.Add(person.PersonId, person.Name, person.Role, person.Email,
+                deletedDataGridView.Rows.Add(person.PersonId, person.Name, person.Role, person.Email,
                     person.DeletedAt?.ToString("dd/MM/yyyy HH:mm") ?? string.Empty);
             }
             // The summary line tells the user what to do next.
-            SummaryLabel.Text = result.Value.Count == 0
+            summaryLabel.Text = result.Value.Count == 0
                 ? "No deleted records."
                 : $"{result.Value.Count} deleted record(s). Select one and click Restore.";
         }
@@ -53,15 +53,15 @@ namespace FestivalOperationSystem.Views
         private void RestoreButton_Click(object sender, EventArgs e)
         {
             // The selected row decides which record to restore; nothing happens without a selection.
-            DataGridViewRow? row = DeletedDataGridView.CurrentRow;
-            if (row?.Cells[IdColumn.Index].Value is not int personId)
+            DataGridViewRow? row = deletedDataGridView.CurrentRow;
+            if (row?.Cells[idColumn.Index].Value is not int personId)
             {
                 MessageBox.Show(this, "Select a record to restore first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             // Showing the name in the question lets the user check they picked the right record.
-            string name = row.Cells[NameColumn.Index].Value?.ToString() ?? string.Empty;
+            string name = row.Cells[nameColumn.Index].Value?.ToString() ?? string.Empty;
             DialogResult answer = MessageBox.Show(this, $"Restore #{personId} {name}?", "Confirm restore",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             // Asking first avoids restoring the wrong record by accident.

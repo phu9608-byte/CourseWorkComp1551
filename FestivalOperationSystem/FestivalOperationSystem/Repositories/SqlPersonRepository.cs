@@ -91,6 +91,28 @@ namespace FestivalOperationSystem.Repositories
         }
 
         /// <inheritdoc />
+        public List<Person> Search(string searchText)
+        {
+            // LIKE '%ann%' finds "ann" anywhere in the text, so "ann" matches "Joanna" and "anna@...".
+            // The database collation is case-insensitive, so "ANN" finds the same rows.
+            // Reading from ActivePeople (SelectActiveSql) keeps soft-deleted people out of the results.
+            string pattern = "%" + EscapeLikeWildcards(searchText.Trim()) + "%";
+            return Run(connection => LoadPeople(connection, null,
+                SelectActiveSql + " WHERE p.[Name] LIKE @Pattern OR p.Email LIKE @Pattern ORDER BY p.PersonID",
+                new SqlParameter("@Pattern", pattern)));
+        }
+
+        /// <summary>
+        /// In a LIKE pattern, % _ and [ have special meanings. Wrapping them in [ ] makes SQL Server
+        /// treat them as ordinary characters, so searching for "50%" looks for the text "50%".
+        /// </summary>
+        private static string EscapeLikeWildcards(string text)
+        {
+            // '[' must be replaced first, otherwise the brackets added below would be escaped again.
+            return text.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+        }
+
+        /// <inheritdoc />
         public List<string> GetGenres()
         {
             // Genre names for the drop-down lists on the add / edit form, in alphabetical order.
@@ -128,7 +150,7 @@ namespace FestivalOperationSystem.Repositories
                     new SqlParameter("@Email", person.Email),
                     new SqlParameter("@Role", person.Role.ToString())).ExecuteScalar()!;
                 // Copy the new ID back into the object so InsertRoleData can use it as the foreign key.
-                person.PersonId = newId;
+                person.SetPersonId(newId);
 
                 // 2. Role-specific row and its link table rows.
                 // Same transaction, so the role row is only kept if the People row is.
@@ -259,7 +281,7 @@ namespace FestivalOperationSystem.Repositories
 
             // The ID and the deletion state come from the database, not from user input,
             // so they are set after construction instead of being constructor arguments.
-            person.PersonId = reader.GetInt32(reader.GetOrdinal("PersonID"));
+            person.SetPersonId(reader.GetInt32(reader.GetOrdinal("PersonID")));
             // Active reads return NULL here (the view has no DeletedAt column), so active people stay active.
             int deletedAtColumn = reader.GetOrdinal("DeletedAt");
             person.SetDeletionState(reader.IsDBNull(deletedAtColumn) ? null : reader.GetDateTime(deletedAtColumn));

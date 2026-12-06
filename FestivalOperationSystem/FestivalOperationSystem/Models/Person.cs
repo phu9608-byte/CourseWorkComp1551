@@ -18,84 +18,39 @@ namespace FestivalOperationSystem.Models
         // Optional leading +, then 7 to 15 digits (spaces and dashes are removed first).
         private static readonly Regex TelephonePattern = new Regex(@"^\+?\d{7,15}$");
 
-        // Private backing fields: every change goes through a property that validates the value first.
-        private int _personId;
-        private string _name = string.Empty;
-        private string _telephone = string.Empty;
-        private string _email = string.Empty;
-
         /// <summary>
         /// Creates a person with the shared contact details.
-        /// Each value goes through its property so the same checks apply.
+        /// Each value is checked before it is stored, so a Person can never hold an invalid value.
         /// </summary>
         protected Person(string name, string telephone, string email)
         {
-            Name = name;
-            Telephone = telephone;
-            Email = email;
+            Name = RequireText(name, "Name", MaxNameLength);
+            Telephone = CheckTelephone(telephone);
+            Email = CheckEmail(email);
         }
+
+        // Auto-properties with a private setter (encapsulation): outside code can read the values
+        // but cannot change them; the constructor checks every value before it is stored.
 
         /// <summary>
         /// Database ID. It is 0 for a person who has not been saved yet;
-        /// the repository sets the real ID after inserting the record.
+        /// the repository sets the real ID through <see cref="SetPersonId"/> after inserting the record.
         /// </summary>
-        public int PersonId
-        {
-            get => _personId;
-            set
-            {
-                if (value < 0)
-                {
-                    throw new ArgumentException("Person ID cannot be negative.");
-                }
-                _personId = value;
-            }
-        }
+        public int PersonId { get; private set; }
 
         /// <summary>Full name. Required, at most 100 characters.</summary>
-        public string Name
-        {
-            get => _name;
-            set => _name = RequireText(value, "Name", MaxNameLength);
-        }
+        public string Name { get; private set; }
 
         /// <summary>
         /// Phone number as typed by the user. It must contain 7 to 15 digits;
         /// a leading +, spaces and dashes are allowed.
         /// </summary>
-        public string Telephone
-        {
-            get => _telephone;
-            set
-            {
-                string telephone = RequireText(value, "Telephone", 20);
-                // Spaces and dashes are allowed when typing, but are ignored when counting digits.
-                string digitsOnly = telephone.Replace(" ", "").Replace("-", "");
-                if (!TelephonePattern.IsMatch(digitsOnly))
-                {
-                    throw new ArgumentException("Telephone must contain 7 to 15 digits (a leading +, spaces and dashes are allowed).");
-                }
-                _telephone = telephone;
-            }
-        }
+        public string Telephone { get; private set; }
 
         /// <summary>
         /// Email address, stored in lower case so that "A@x.com" and "a@x.com" count as the same address.
         /// </summary>
-        public string Email
-        {
-            get => _email;
-            set
-            {
-                // 255 matches the size of the People.Email column.
-                string email = RequireText(value, "Email", 255).ToLowerInvariant();
-                if (!EmailPattern.IsMatch(email))
-                {
-                    throw new ArgumentException("Email is not in a valid format, for example name@example.com.");
-                }
-                _email = email;
-            }
-        }
+        public string Email { get; private set; }
 
         /// <summary>True when the record has been soft deleted (moved to the deleted records list).</summary>
         public bool IsDeleted { get; private set; }
@@ -120,6 +75,19 @@ namespace FestivalOperationSystem.Models
         {
             // Base value: a role with no cost to the festival (a vendor) returns nothing.
             return 0m;
+        }
+
+        /// <summary>
+        /// Sets the database ID. Called by the repository after an insert or a read,
+        /// and by the controller before an update. The ID cannot be negative.
+        /// </summary>
+        public void SetPersonId(int personId)
+        {
+            if (personId < 0)
+            {
+                throw new ArgumentException("Person ID cannot be negative.");
+            }
+            PersonId = personId;
         }
 
         /// <summary>
@@ -157,6 +125,31 @@ namespace FestivalOperationSystem.Models
                 throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.");
             }
             return text;
+        }
+
+        /// <summary>Checks a phone number: 7 to 15 digits, with an optional leading +, spaces and dashes.</summary>
+        private static string CheckTelephone(string? value)
+        {
+            string telephone = RequireText(value, "Telephone", 20);
+            // Spaces and dashes are allowed when typing, but are ignored when counting digits.
+            string digitsOnly = telephone.Replace(" ", "").Replace("-", "");
+            if (!TelephonePattern.IsMatch(digitsOnly))
+            {
+                throw new ArgumentException("Telephone must contain 7 to 15 digits (a leading +, spaces and dashes are allowed).");
+            }
+            return telephone;
+        }
+
+        /// <summary>Checks the shape of an email address and returns it in lower case.</summary>
+        private static string CheckEmail(string? value)
+        {
+            // 255 matches the size of the People.Email column.
+            string email = RequireText(value, "Email", 255).ToLowerInvariant();
+            if (!EmailPattern.IsMatch(email))
+            {
+                throw new ArgumentException("Email is not in a valid format, for example name@example.com.");
+            }
+            return email;
         }
 
         /// <summary>

@@ -11,16 +11,11 @@ namespace FestivalOperationSystem.Models
         /// <summary>Longest genre name the Genres.GenreName column can hold.</summary>
         public const int MaxGenreLength = 50;
 
-        // Private fields: outside code can only change them through Fee and SetGenres, which validate.
-        private decimal _fee;
-        private List<string> _genres = new List<string>();
-
-        /// <summary>Creates a performer; every value is checked by its property or setter.</summary>
+        /// <summary>Creates a performer; every value is checked before it is stored.</summary>
         public Performer(string name, string telephone, string email, decimal fee, IEnumerable<string> genres)
             : base(name, telephone, email)
         {
-            // Assign through the property and SetGenres so the constructor runs the same checks as later changes.
-            Fee = fee;
+            Fee = CheckFee(fee);
             SetGenres(genres);
         }
 
@@ -28,37 +23,36 @@ namespace FestivalOperationSystem.Models
         public override PersonRole Role => PersonRole.Performer;
 
         /// <summary>Fee paid to the performer for the festival. Cannot be negative.</summary>
-        public decimal Fee
-        {
-            get => _fee;
-            set
-            {
-                // A fee of 0 is allowed (for example an unpaid charity act); a negative fee is not.
-                if (value < 0)
-                {
-                    throw new ArgumentException("Fee cannot be negative.");
-                }
-                _fee = value;
-            }
-        }
+        public decimal Fee { get; private set; }
 
         /// <summary>
         /// Music genres of the performer. Read-only from outside the class;
         /// use <see cref="SetGenres"/> to replace them.
         /// </summary>
-        public IReadOnlyList<string> Genres => _genres.AsReadOnly();
+        public IReadOnlyList<string> Genres { get; private set; } = Array.Empty<string>();
 
         /// <summary>Replaces the genre list after trimming and checking each name.</summary>
         public void SetGenres(IEnumerable<string> genres)
         {
             // The exact number of genres (two) is a business rule, so PersonService checks it, not the Model.
-            _genres = CleanNames(genres, "Genre", MaxGenreLength);
+            // AsReadOnly stops outside code from casting the list back and adding genres to it.
+            Genres = CleanNames(genres, "Genre", MaxGenreLength).AsReadOnly();
         }
 
         /// <inheritdoc />
         public override string GetRoleDetails()
         {
-            return $"Fee {Fee.ToString("N2", CultureInfo.CurrentCulture)} | Genres: {string.Join(", ", _genres)}";
+            return $"Fee {Fee.ToString("N2", CultureInfo.CurrentCulture)} | Genres: {string.Join(", ", Genres)}";
+        }
+
+        /// <summary>A fee of 0 is allowed (for example an unpaid charity act); a negative fee is not.</summary>
+        private static decimal CheckFee(decimal fee)
+        {
+            if (fee < 0)
+            {
+                throw new ArgumentException("Fee cannot be negative.");
+            }
+            return fee;
         }
 
         /// <summary>A performer costs their fee.</summary>

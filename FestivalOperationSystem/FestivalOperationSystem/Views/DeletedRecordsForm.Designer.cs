@@ -28,122 +28,122 @@ namespace FestivalOperationSystem.Views
         /// </summary>
         private void InitializeComponent()
         {
-            DeletedDataGridView = new DataGridView();
-            IdColumn = new DataGridViewTextBoxColumn();
-            NameColumn = new DataGridViewTextBoxColumn();
-            RoleColumn = new DataGridViewTextBoxColumn();
-            EmailColumn = new DataGridViewTextBoxColumn();
-            DeletedAtColumn = new DataGridViewTextBoxColumn();
-            BottomPanel = new Panel();
-            SummaryLabel = new Label();
-            RestoreButton = new Button();
-            CloseButton = new Button();
-            ((System.ComponentModel.ISupportInitialize)DeletedDataGridView).BeginInit();
-            BottomPanel.SuspendLayout();
+            deletedDataGridView = new DataGridView();
+            idColumn = new DataGridViewTextBoxColumn();
+            nameColumn = new DataGridViewTextBoxColumn();
+            roleColumn = new DataGridViewTextBoxColumn();
+            emailColumn = new DataGridViewTextBoxColumn();
+            deletedAtColumn = new DataGridViewTextBoxColumn();
+            bottomPanel = new Panel();
+            summaryLabel = new Label();
+            restoreButton = new Button();
+            closeButton = new Button();
+            ((System.ComponentModel.ISupportInitialize)deletedDataGridView).BeginInit();
+            bottomPanel.SuspendLayout();
             SuspendLayout();
             //
-            // DeletedDataGridView
+            // deletedDataGridView
             //
-            DeletedDataGridView.AllowUserToAddRows = false;
-            DeletedDataGridView.AllowUserToDeleteRows = false;
-            DeletedDataGridView.AllowUserToResizeRows = false;
-            DeletedDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            DeletedDataGridView.Columns.AddRange(new DataGridViewColumn[] { IdColumn, NameColumn, RoleColumn, EmailColumn, DeletedAtColumn });
-            DeletedDataGridView.Dock = DockStyle.Fill;
-            DeletedDataGridView.Location = new Point(0, 0);
-            DeletedDataGridView.MultiSelect = false;
-            DeletedDataGridView.Name = "DeletedDataGridView";
-            DeletedDataGridView.ReadOnly = true;
-            DeletedDataGridView.RowHeadersVisible = false;
-            DeletedDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            DeletedDataGridView.Size = new Size(760, 350);
-            DeletedDataGridView.TabIndex = 0;
+            deletedDataGridView.AllowUserToAddRows = false;
+            deletedDataGridView.AllowUserToDeleteRows = false;
+            deletedDataGridView.AllowUserToResizeRows = false;
+            deletedDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            deletedDataGridView.Columns.AddRange(new DataGridViewColumn[] { idColumn, nameColumn, roleColumn, emailColumn, deletedAtColumn });
+            deletedDataGridView.Dock = DockStyle.Fill;
+            deletedDataGridView.Location = new Point(0, 0);
+            deletedDataGridView.MultiSelect = false;
+            deletedDataGridView.Name = "deletedDataGridView";
+            deletedDataGridView.ReadOnly = true;
+            deletedDataGridView.RowHeadersVisible = false;
+            deletedDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            deletedDataGridView.Size = new Size(760, 350);
+            deletedDataGridView.TabIndex = 0;
             //
-            // IdColumn
+            // idColumn
             //
-            IdColumn.HeaderText = "ID";
-            IdColumn.Name = "IdColumn";
-            IdColumn.ReadOnly = true;
-            IdColumn.Width = 50;
+            idColumn.HeaderText = "ID";
+            idColumn.Name = "idColumn";
+            idColumn.ReadOnly = true;
+            idColumn.Width = 50;
             //
-            // NameColumn
+            // nameColumn
             //
-            NameColumn.HeaderText = "Name";
-            NameColumn.Name = "NameColumn";
-            NameColumn.ReadOnly = true;
-            NameColumn.Width = 170;
+            nameColumn.HeaderText = "Name";
+            nameColumn.Name = "nameColumn";
+            nameColumn.ReadOnly = true;
+            nameColumn.Width = 170;
             //
-            // RoleColumn
+            // roleColumn
             //
-            RoleColumn.HeaderText = "Role";
-            RoleColumn.Name = "RoleColumn";
-            RoleColumn.ReadOnly = true;
-            RoleColumn.Width = 90;
+            roleColumn.HeaderText = "Role";
+            roleColumn.Name = "roleColumn";
+            roleColumn.ReadOnly = true;
+            roleColumn.Width = 90;
             //
-            // EmailColumn
+            // emailColumn
             //
-            EmailColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            EmailColumn.HeaderText = "Email";
-            EmailColumn.Name = "EmailColumn";
-            EmailColumn.ReadOnly = true;
+            emailColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            emailColumn.HeaderText = "Email";
+            emailColumn.Name = "emailColumn";
+            emailColumn.ReadOnly = true;
             //
-            // DeletedAtColumn
+            // deletedAtColumn
             //
-            DeletedAtColumn.HeaderText = "Deleted at";
-            DeletedAtColumn.Name = "DeletedAtColumn";
-            DeletedAtColumn.ReadOnly = true;
-            DeletedAtColumn.Width = 130;
+            deletedAtColumn.HeaderText = "Deleted at";
+            deletedAtColumn.Name = "deletedAtColumn";
+            deletedAtColumn.ReadOnly = true;
+            deletedAtColumn.Width = 130;
             //
-            // BottomPanel
+            // bottomPanel
             //
-            BottomPanel.Controls.Add(SummaryLabel);
-            BottomPanel.Controls.Add(RestoreButton);
-            BottomPanel.Controls.Add(CloseButton);
-            BottomPanel.Dock = DockStyle.Bottom;
-            BottomPanel.Location = new Point(0, 350);
-            BottomPanel.Name = "BottomPanel";
-            BottomPanel.Size = new Size(760, 50);
-            BottomPanel.TabIndex = 1;
+            bottomPanel.Controls.Add(summaryLabel);
+            bottomPanel.Controls.Add(restoreButton);
+            bottomPanel.Controls.Add(closeButton);
+            bottomPanel.Dock = DockStyle.Bottom;
+            bottomPanel.Location = new Point(0, 350);
+            bottomPanel.Name = "bottomPanel";
+            bottomPanel.Size = new Size(760, 50);
+            bottomPanel.TabIndex = 1;
             //
-            // SummaryLabel
+            // summaryLabel
             //
-            SummaryLabel.AutoSize = true;
-            SummaryLabel.Location = new Point(12, 18);
-            SummaryLabel.Name = "SummaryLabel";
-            SummaryLabel.Size = new Size(0, 15);
-            SummaryLabel.TabIndex = 0;
+            summaryLabel.AutoSize = true;
+            summaryLabel.Location = new Point(12, 18);
+            summaryLabel.Name = "summaryLabel";
+            summaryLabel.Size = new Size(0, 15);
+            summaryLabel.TabIndex = 0;
             //
-            // RestoreButton
+            // restoreButton
             //
-            RestoreButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            RestoreButton.Location = new Point(562, 11);
-            RestoreButton.Name = "RestoreButton";
-            RestoreButton.Size = new Size(90, 28);
-            RestoreButton.TabIndex = 1;
-            RestoreButton.Text = "&Restore";
-            RestoreButton.UseVisualStyleBackColor = true;
-            RestoreButton.Click += RestoreButton_Click;
+            restoreButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            restoreButton.Location = new Point(562, 11);
+            restoreButton.Name = "restoreButton";
+            restoreButton.Size = new Size(90, 28);
+            restoreButton.TabIndex = 1;
+            restoreButton.Text = "&Restore";
+            restoreButton.UseVisualStyleBackColor = true;
+            restoreButton.Click += RestoreButton_Click;
             //
-            // CloseButton
+            // closeButton
             //
-            CloseButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            CloseButton.DialogResult = DialogResult.Cancel;
-            CloseButton.Location = new Point(658, 11);
-            CloseButton.Name = "CloseButton";
-            CloseButton.Size = new Size(90, 28);
-            CloseButton.TabIndex = 2;
-            CloseButton.Text = "&Close";
-            CloseButton.UseVisualStyleBackColor = true;
-            CloseButton.Click += CloseButton_Click;
+            closeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            closeButton.DialogResult = DialogResult.Cancel;
+            closeButton.Location = new Point(658, 11);
+            closeButton.Name = "closeButton";
+            closeButton.Size = new Size(90, 28);
+            closeButton.TabIndex = 2;
+            closeButton.Text = "&Close";
+            closeButton.UseVisualStyleBackColor = true;
+            closeButton.Click += CloseButton_Click;
             //
             // DeletedRecordsForm
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            CancelButton = CloseButton;
+            CancelButton = closeButton;
             ClientSize = new Size(760, 400);
-            Controls.Add(DeletedDataGridView);
-            Controls.Add(BottomPanel);
+            Controls.Add(deletedDataGridView);
+            Controls.Add(bottomPanel);
             MinimizeBox = false;
             MinimumSize = new Size(600, 300);
             Name = "DeletedRecordsForm";
@@ -151,23 +151,23 @@ namespace FestivalOperationSystem.Views
             StartPosition = FormStartPosition.CenterParent;
             Text = "Deleted records";
             Load += DeletedRecordsForm_Load;
-            ((System.ComponentModel.ISupportInitialize)DeletedDataGridView).EndInit();
-            BottomPanel.ResumeLayout(false);
-            BottomPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)deletedDataGridView).EndInit();
+            bottomPanel.ResumeLayout(false);
+            bottomPanel.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private DataGridView DeletedDataGridView;
-        private DataGridViewTextBoxColumn IdColumn;
-        private DataGridViewTextBoxColumn NameColumn;
-        private DataGridViewTextBoxColumn RoleColumn;
-        private DataGridViewTextBoxColumn EmailColumn;
-        private DataGridViewTextBoxColumn DeletedAtColumn;
-        private Panel BottomPanel;
-        private Label SummaryLabel;
-        private Button RestoreButton;
-        private Button CloseButton;
+        private DataGridView deletedDataGridView;
+        private DataGridViewTextBoxColumn idColumn;
+        private DataGridViewTextBoxColumn nameColumn;
+        private DataGridViewTextBoxColumn roleColumn;
+        private DataGridViewTextBoxColumn emailColumn;
+        private DataGridViewTextBoxColumn deletedAtColumn;
+        private Panel bottomPanel;
+        private Label summaryLabel;
+        private Button restoreButton;
+        private Button closeButton;
     }
 }

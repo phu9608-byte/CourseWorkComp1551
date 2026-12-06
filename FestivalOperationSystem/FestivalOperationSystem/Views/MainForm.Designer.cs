@@ -28,343 +28,433 @@ namespace FestivalOperationSystem.Views
         /// </summary>
         private void InitializeComponent()
         {
-            AppMenuStrip = new MenuStrip();
-            FileMenuItem = new ToolStripMenuItem();
-            ExitMenuItem = new ToolStripMenuItem();
-            RecordsMenuItem = new ToolStripMenuItem();
-            AddMenuItem = new ToolStripMenuItem();
-            EditMenuItem = new ToolStripMenuItem();
-            DeleteMenuItem = new ToolStripMenuItem();
-            ViewMenuItem = new ToolStripMenuItem();
-            AllRecordsMenuItem = new ToolStripMenuItem();
-            PerformersMenuItem = new ToolStripMenuItem();
-            CrewMenuItem = new ToolStripMenuItem();
-            VendorsMenuItem = new ToolStripMenuItem();
-            ViewMenuSeparator = new ToolStripSeparator();
-            DeletedRecordsMenuItem = new ToolStripMenuItem();
-            ToolbarPanel = new Panel();
-            RoleLabel = new Label();
-            RoleComboBox = new ComboBox();
-            PersonIdLabel = new Label();
-            PersonIdNumericUpDown = new NumericUpDown();
-            EditButton = new Button();
-            DeleteButton = new Button();
-            AddButton = new Button();
-            PeopleDataGridView = new DataGridView();
-            IdColumn = new DataGridViewTextBoxColumn();
-            NameColumn = new DataGridViewTextBoxColumn();
-            RoleColumn = new DataGridViewTextBoxColumn();
-            TelephoneColumn = new DataGridViewTextBoxColumn();
-            EmailColumn = new DataGridViewTextBoxColumn();
-            DetailsColumn = new DataGridViewTextBoxColumn();
-            AppStatusStrip = new StatusStrip();
-            StatusLabel = new ToolStripStatusLabel();
-            AppMenuStrip.SuspendLayout();
-            ToolbarPanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)PersonIdNumericUpDown).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)PeopleDataGridView).BeginInit();
-            AppStatusStrip.SuspendLayout();
+            appMenuStrip = new MenuStrip();
+            fileMenuItem = new ToolStripMenuItem();
+            exitMenuItem = new ToolStripMenuItem();
+            recordsMenuItem = new ToolStripMenuItem();
+            addMenuItem = new ToolStripMenuItem();
+            editMenuItem = new ToolStripMenuItem();
+            deleteMenuItem = new ToolStripMenuItem();
+            viewMenuItem = new ToolStripMenuItem();
+            allRecordsMenuItem = new ToolStripMenuItem();
+            performersMenuItem = new ToolStripMenuItem();
+            crewMenuItem = new ToolStripMenuItem();
+            vendorsMenuItem = new ToolStripMenuItem();
+            viewMenuSeparator = new ToolStripSeparator();
+            deletedRecordsMenuItem = new ToolStripMenuItem();
+            exportCsvMenuItem = new ToolStripMenuItem();
+            fileMenuSeparator = new ToolStripSeparator();
+            toolsMenuItem = new ToolStripMenuItem();
+            searchMenuItem = new ToolStripMenuItem();
+            costReportMenuItem = new ToolStripMenuItem();
+            toolBarPanel = new Panel();
+            roleLabel = new Label();
+            roleComboBox = new ComboBox();
+            personIdLabel = new Label();
+            personIdNumericUpDown = new NumericUpDown();
+            editButton = new Button();
+            deleteButton = new Button();
+            addButton = new Button();
+            searchLabel = new Label();
+            searchTextBox = new TextBox();
+            searchButton = new Button();
+            clearSearchButton = new Button();
+            peopleDataGridView = new DataGridView();
+            idColumn = new DataGridViewTextBoxColumn();
+            nameColumn = new DataGridViewTextBoxColumn();
+            roleColumn = new DataGridViewTextBoxColumn();
+            telephoneColumn = new DataGridViewTextBoxColumn();
+            emailColumn = new DataGridViewTextBoxColumn();
+            detailsColumn = new DataGridViewTextBoxColumn();
+            appStatusStrip = new StatusStrip();
+            statusLabel = new ToolStripStatusLabel();
+            appMenuStrip.SuspendLayout();
+            toolBarPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)personIdNumericUpDown).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)peopleDataGridView).BeginInit();
+            appStatusStrip.SuspendLayout();
             SuspendLayout();
             //
-            // AppMenuStrip
+            // appMenuStrip
             //
-            AppMenuStrip.Items.AddRange(new ToolStripItem[] { FileMenuItem, RecordsMenuItem, ViewMenuItem });
-            AppMenuStrip.Location = new Point(0, 0);
-            AppMenuStrip.Name = "AppMenuStrip";
-            AppMenuStrip.Size = new Size(1000, 24);
-            AppMenuStrip.TabIndex = 0;
+            appMenuStrip.Items.AddRange(new ToolStripItem[] { fileMenuItem, recordsMenuItem, viewMenuItem, toolsMenuItem });
+            appMenuStrip.Location = new Point(0, 0);
+            appMenuStrip.Name = "appMenuStrip";
+            appMenuStrip.Size = new Size(1000, 24);
+            appMenuStrip.TabIndex = 0;
             //
-            // FileMenuItem
+            // fileMenuItem
             //
-            FileMenuItem.DropDownItems.AddRange(new ToolStripItem[] { ExitMenuItem });
-            FileMenuItem.Name = "FileMenuItem";
-            FileMenuItem.Text = "&File";
+            fileMenuItem.DropDownItems.AddRange(new ToolStripItem[] { exportCsvMenuItem, fileMenuSeparator, exitMenuItem });
+            fileMenuItem.Name = "fileMenuItem";
+            fileMenuItem.Text = "&File";
             //
-            // ExitMenuItem
+            // exitMenuItem
             //
-            ExitMenuItem.Name = "ExitMenuItem";
-            ExitMenuItem.Text = "E&xit";
-            ExitMenuItem.Click += ExitMenuItem_Click;
+            exitMenuItem.Name = "exitMenuItem";
+            exitMenuItem.Text = "E&xit";
+            exitMenuItem.Click += ExitMenuItem_Click;
             //
-            // RecordsMenuItem
+            // recordsMenuItem
             //
-            RecordsMenuItem.DropDownItems.AddRange(new ToolStripItem[] { AddMenuItem, EditMenuItem, DeleteMenuItem });
-            RecordsMenuItem.Name = "RecordsMenuItem";
-            RecordsMenuItem.Text = "&Records";
+            recordsMenuItem.DropDownItems.AddRange(new ToolStripItem[] { addMenuItem, editMenuItem, deleteMenuItem });
+            recordsMenuItem.Name = "recordsMenuItem";
+            recordsMenuItem.Text = "&Records";
             //
-            // AddMenuItem
+            // addMenuItem
             //
-            AddMenuItem.Name = "AddMenuItem";
-            AddMenuItem.ShortcutKeys = Keys.Control | Keys.N;
-            AddMenuItem.Text = "&Add new record...";
-            AddMenuItem.Click += AddMenuItem_Click;
+            addMenuItem.Name = "addMenuItem";
+            addMenuItem.ShortcutKeys = Keys.Control | Keys.N;
+            addMenuItem.Text = "&Add new record...";
+            addMenuItem.Click += AddMenuItem_Click;
             //
-            // EditMenuItem
+            // editMenuItem
             //
-            EditMenuItem.Name = "EditMenuItem";
-            EditMenuItem.Text = "&Edit record by ID";
-            EditMenuItem.Click += EditMenuItem_Click;
+            editMenuItem.Name = "editMenuItem";
+            editMenuItem.Text = "&Edit record by ID";
+            editMenuItem.Click += EditMenuItem_Click;
             //
-            // DeleteMenuItem
+            // deleteMenuItem
             //
-            DeleteMenuItem.Name = "DeleteMenuItem";
-            DeleteMenuItem.Text = "&Delete record by ID";
-            DeleteMenuItem.Click += DeleteMenuItem_Click;
+            deleteMenuItem.Name = "deleteMenuItem";
+            deleteMenuItem.Text = "&Delete record by ID";
+            deleteMenuItem.Click += DeleteMenuItem_Click;
             //
-            // ViewMenuItem
+            // viewMenuItem
             //
-            ViewMenuItem.DropDownItems.AddRange(new ToolStripItem[] { AllRecordsMenuItem, PerformersMenuItem, CrewMenuItem, VendorsMenuItem, ViewMenuSeparator, DeletedRecordsMenuItem });
-            ViewMenuItem.Name = "ViewMenuItem";
-            ViewMenuItem.Text = "&View";
+            viewMenuItem.DropDownItems.AddRange(new ToolStripItem[] { allRecordsMenuItem, performersMenuItem, crewMenuItem, vendorsMenuItem, viewMenuSeparator, deletedRecordsMenuItem });
+            viewMenuItem.Name = "viewMenuItem";
+            viewMenuItem.Text = "&View";
             //
-            // AllRecordsMenuItem
+            // allRecordsMenuItem
             //
-            AllRecordsMenuItem.Name = "AllRecordsMenuItem";
-            AllRecordsMenuItem.Text = "&All records";
-            AllRecordsMenuItem.Click += AllRecordsMenuItem_Click;
+            allRecordsMenuItem.Name = "allRecordsMenuItem";
+            allRecordsMenuItem.Text = "&All records";
+            allRecordsMenuItem.Click += AllRecordsMenuItem_Click;
             //
-            // PerformersMenuItem
+            // performersMenuItem
             //
-            PerformersMenuItem.Name = "PerformersMenuItem";
-            PerformersMenuItem.Text = "&Performers only";
-            PerformersMenuItem.Click += PerformersMenuItem_Click;
+            performersMenuItem.Name = "performersMenuItem";
+            performersMenuItem.Text = "&Performers only";
+            performersMenuItem.Click += PerformersMenuItem_Click;
             //
-            // CrewMenuItem
+            // crewMenuItem
             //
-            CrewMenuItem.Name = "CrewMenuItem";
-            CrewMenuItem.Text = "&Crew only";
-            CrewMenuItem.Click += CrewMenuItem_Click;
+            crewMenuItem.Name = "crewMenuItem";
+            crewMenuItem.Text = "&Crew only";
+            crewMenuItem.Click += CrewMenuItem_Click;
             //
-            // VendorsMenuItem
+            // vendorsMenuItem
             //
-            VendorsMenuItem.Name = "VendorsMenuItem";
-            VendorsMenuItem.Text = "&Vendors only";
-            VendorsMenuItem.Click += VendorsMenuItem_Click;
+            vendorsMenuItem.Name = "vendorsMenuItem";
+            vendorsMenuItem.Text = "&Vendors only";
+            vendorsMenuItem.Click += VendorsMenuItem_Click;
             //
-            // ViewMenuSeparator
+            // viewMenuSeparator
             //
-            ViewMenuSeparator.Name = "ViewMenuSeparator";
+            viewMenuSeparator.Name = "viewMenuSeparator";
             //
-            // DeletedRecordsMenuItem
+            // deletedRecordsMenuItem
             //
-            DeletedRecordsMenuItem.Name = "DeletedRecordsMenuItem";
-            DeletedRecordsMenuItem.Text = "&Deleted records...";
-            DeletedRecordsMenuItem.Click += DeletedRecordsMenuItem_Click;
+            deletedRecordsMenuItem.Name = "deletedRecordsMenuItem";
+            deletedRecordsMenuItem.Text = "&Deleted records...";
+            deletedRecordsMenuItem.Click += DeletedRecordsMenuItem_Click;
             //
-            // ToolbarPanel
+            // exportCsvMenuItem
             //
-            ToolbarPanel.Controls.Add(RoleLabel);
-            ToolbarPanel.Controls.Add(RoleComboBox);
-            ToolbarPanel.Controls.Add(PersonIdLabel);
-            ToolbarPanel.Controls.Add(PersonIdNumericUpDown);
-            ToolbarPanel.Controls.Add(EditButton);
-            ToolbarPanel.Controls.Add(DeleteButton);
-            ToolbarPanel.Controls.Add(AddButton);
-            ToolbarPanel.Dock = DockStyle.Top;
-            ToolbarPanel.Location = new Point(0, 24);
-            ToolbarPanel.Name = "ToolbarPanel";
-            ToolbarPanel.Size = new Size(1000, 46);
-            ToolbarPanel.TabIndex = 1;
+            exportCsvMenuItem.Name = "exportCsvMenuItem";
+            exportCsvMenuItem.Text = "&Export to CSV...";
+            exportCsvMenuItem.Click += ExportCsvMenuItem_Click;
             //
-            // RoleLabel
+            // fileMenuSeparator
             //
-            RoleLabel.AutoSize = true;
-            RoleLabel.Location = new Point(12, 15);
-            RoleLabel.Name = "RoleLabel";
-            RoleLabel.Size = new Size(33, 15);
-            RoleLabel.TabIndex = 0;
-            RoleLabel.Text = "Role:";
+            fileMenuSeparator.Name = "fileMenuSeparator";
             //
-            // RoleComboBox
+            // toolsMenuItem
             //
-            RoleComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            RoleComboBox.Location = new Point(55, 11);
-            RoleComboBox.Name = "RoleComboBox";
-            RoleComboBox.Size = new Size(130, 23);
-            RoleComboBox.TabIndex = 1;
-            RoleComboBox.SelectedIndexChanged += RoleComboBox_SelectedIndexChanged;
+            toolsMenuItem.DropDownItems.AddRange(new ToolStripItem[] { searchMenuItem, costReportMenuItem });
+            toolsMenuItem.Name = "toolsMenuItem";
+            toolsMenuItem.Text = "&Tools";
             //
-            // PersonIdLabel
+            // searchMenuItem
             //
-            PersonIdLabel.AutoSize = true;
-            PersonIdLabel.Location = new Point(215, 15);
-            PersonIdLabel.Name = "PersonIdLabel";
-            PersonIdLabel.Size = new Size(57, 15);
-            PersonIdLabel.TabIndex = 2;
-            PersonIdLabel.Text = "PersonID:";
+            searchMenuItem.Name = "searchMenuItem";
+            searchMenuItem.ShortcutKeys = Keys.Control | Keys.F;
+            searchMenuItem.Text = "&Search by name or email";
+            searchMenuItem.Click += SearchMenuItem_Click;
             //
-            // PersonIdNumericUpDown
+            // costReportMenuItem
             //
-            PersonIdNumericUpDown.Location = new Point(280, 11);
-            PersonIdNumericUpDown.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
-            PersonIdNumericUpDown.Name = "PersonIdNumericUpDown";
-            PersonIdNumericUpDown.Size = new Size(90, 23);
-            PersonIdNumericUpDown.TabIndex = 3;
+            costReportMenuItem.Name = "costReportMenuItem";
+            costReportMenuItem.Text = "&Cost report...";
+            costReportMenuItem.Click += CostReportMenuItem_Click;
             //
-            // EditButton
+            // toolBarPanel
             //
-            EditButton.Location = new Point(380, 9);
-            EditButton.Name = "EditButton";
-            EditButton.Size = new Size(90, 27);
-            EditButton.TabIndex = 4;
-            EditButton.Text = "&Edit";
-            EditButton.UseVisualStyleBackColor = true;
-            EditButton.Click += EditButton_Click;
+            toolBarPanel.Controls.Add(searchLabel);
+            toolBarPanel.Controls.Add(searchTextBox);
+            toolBarPanel.Controls.Add(searchButton);
+            toolBarPanel.Controls.Add(clearSearchButton);
+            toolBarPanel.Controls.Add(roleLabel);
+            toolBarPanel.Controls.Add(roleComboBox);
+            toolBarPanel.Controls.Add(personIdLabel);
+            toolBarPanel.Controls.Add(personIdNumericUpDown);
+            toolBarPanel.Controls.Add(editButton);
+            toolBarPanel.Controls.Add(deleteButton);
+            toolBarPanel.Controls.Add(addButton);
+            toolBarPanel.Dock = DockStyle.Top;
+            toolBarPanel.Location = new Point(0, 24);
+            toolBarPanel.Name = "toolBarPanel";
+            toolBarPanel.Size = new Size(1000, 84);
+            toolBarPanel.TabIndex = 1;
             //
-            // DeleteButton
+            // searchLabel
             //
-            DeleteButton.Location = new Point(476, 9);
-            DeleteButton.Name = "DeleteButton";
-            DeleteButton.Size = new Size(90, 27);
-            DeleteButton.TabIndex = 5;
-            DeleteButton.Text = "&Delete";
-            DeleteButton.UseVisualStyleBackColor = true;
-            DeleteButton.Click += DeleteButton_Click;
+            searchLabel.AutoSize = true;
+            searchLabel.Location = new Point(12, 53);
+            searchLabel.Name = "searchLabel";
+            searchLabel.Size = new Size(45, 15);
+            searchLabel.TabIndex = 7;
+            searchLabel.Text = "Search:";
             //
-            // AddButton
+            // searchTextBox
             //
-            AddButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            AddButton.Location = new Point(878, 9);
-            AddButton.Name = "AddButton";
-            AddButton.Size = new Size(110, 27);
-            AddButton.TabIndex = 6;
-            AddButton.Text = "&Add new...";
-            AddButton.UseVisualStyleBackColor = true;
-            AddButton.Click += AddButton_Click;
+            searchTextBox.Location = new Point(70, 49);
+            searchTextBox.MaxLength = 100;
+            searchTextBox.Name = "searchTextBox";
+            searchTextBox.PlaceholderText = "Part of a name or email";
+            searchTextBox.Size = new Size(300, 23);
+            searchTextBox.TabIndex = 8;
+            searchTextBox.KeyDown += SearchTextBox_KeyDown;
             //
-            // PeopleDataGridView
+            // searchButton
             //
-            PeopleDataGridView.AllowUserToAddRows = false;
-            PeopleDataGridView.AllowUserToDeleteRows = false;
-            PeopleDataGridView.AllowUserToResizeRows = false;
-            PeopleDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            PeopleDataGridView.Columns.AddRange(new DataGridViewColumn[] { IdColumn, NameColumn, RoleColumn, TelephoneColumn, EmailColumn, DetailsColumn });
-            PeopleDataGridView.Dock = DockStyle.Fill;
-            PeopleDataGridView.Location = new Point(0, 70);
-            PeopleDataGridView.MultiSelect = false;
-            PeopleDataGridView.Name = "PeopleDataGridView";
-            PeopleDataGridView.ReadOnly = true;
-            PeopleDataGridView.RowHeadersVisible = false;
-            PeopleDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            PeopleDataGridView.Size = new Size(1000, 508);
-            PeopleDataGridView.TabIndex = 2;
-            PeopleDataGridView.CellDoubleClick += PeopleDataGridView_CellDoubleClick;
-            PeopleDataGridView.SelectionChanged += PeopleDataGridView_SelectionChanged;
+            searchButton.Location = new Point(380, 47);
+            searchButton.Name = "searchButton";
+            searchButton.Size = new Size(90, 27);
+            searchButton.TabIndex = 9;
+            searchButton.Text = "&Search";
+            searchButton.UseVisualStyleBackColor = true;
+            searchButton.Click += SearchButton_Click;
             //
-            // IdColumn
+            // clearSearchButton
             //
-            IdColumn.HeaderText = "ID";
-            IdColumn.Name = "IdColumn";
-            IdColumn.ReadOnly = true;
-            IdColumn.Width = 50;
+            clearSearchButton.Location = new Point(476, 47);
+            clearSearchButton.Name = "clearSearchButton";
+            clearSearchButton.Size = new Size(90, 27);
+            clearSearchButton.TabIndex = 10;
+            clearSearchButton.Text = "C&lear";
+            clearSearchButton.UseVisualStyleBackColor = true;
+            clearSearchButton.Click += ClearSearchButton_Click;
             //
-            // NameColumn
+            // roleLabel
             //
-            NameColumn.HeaderText = "Name";
-            NameColumn.Name = "NameColumn";
-            NameColumn.ReadOnly = true;
-            NameColumn.Width = 170;
+            roleLabel.AutoSize = true;
+            roleLabel.Location = new Point(12, 15);
+            roleLabel.Name = "roleLabel";
+            roleLabel.Size = new Size(33, 15);
+            roleLabel.TabIndex = 0;
+            roleLabel.Text = "Role:";
             //
-            // RoleColumn
+            // roleComboBox
             //
-            RoleColumn.HeaderText = "Role";
-            RoleColumn.Name = "RoleColumn";
-            RoleColumn.ReadOnly = true;
-            RoleColumn.Width = 90;
+            roleComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            roleComboBox.Location = new Point(55, 11);
+            roleComboBox.Name = "roleComboBox";
+            roleComboBox.Size = new Size(130, 23);
+            roleComboBox.TabIndex = 1;
+            roleComboBox.SelectedIndexChanged += RoleComboBox_SelectedIndexChanged;
             //
-            // TelephoneColumn
+            // personIdLabel
             //
-            TelephoneColumn.HeaderText = "Telephone";
-            TelephoneColumn.Name = "TelephoneColumn";
-            TelephoneColumn.ReadOnly = true;
-            TelephoneColumn.Width = 130;
+            personIdLabel.AutoSize = true;
+            personIdLabel.Location = new Point(215, 15);
+            personIdLabel.Name = "personIdLabel";
+            personIdLabel.Size = new Size(57, 15);
+            personIdLabel.TabIndex = 2;
+            personIdLabel.Text = "PersonID:";
             //
-            // EmailColumn
+            // personIdNumericUpDown
             //
-            EmailColumn.HeaderText = "Email";
-            EmailColumn.Name = "EmailColumn";
-            EmailColumn.ReadOnly = true;
-            EmailColumn.Width = 220;
+            personIdNumericUpDown.Location = new Point(280, 11);
+            personIdNumericUpDown.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
+            personIdNumericUpDown.Name = "personIdNumericUpDown";
+            personIdNumericUpDown.Size = new Size(90, 23);
+            personIdNumericUpDown.TabIndex = 3;
             //
-            // DetailsColumn
+            // editButton
             //
-            DetailsColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            DetailsColumn.HeaderText = "Details";
-            DetailsColumn.Name = "DetailsColumn";
-            DetailsColumn.ReadOnly = true;
+            editButton.Location = new Point(380, 9);
+            editButton.Name = "editButton";
+            editButton.Size = new Size(90, 27);
+            editButton.TabIndex = 4;
+            editButton.Text = "&Edit";
+            editButton.UseVisualStyleBackColor = true;
+            editButton.Click += EditButton_Click;
             //
-            // AppStatusStrip
+            // deleteButton
             //
-            AppStatusStrip.Items.AddRange(new ToolStripItem[] { StatusLabel });
-            AppStatusStrip.Location = new Point(0, 578);
-            AppStatusStrip.Name = "AppStatusStrip";
-            AppStatusStrip.Size = new Size(1000, 22);
-            AppStatusStrip.TabIndex = 3;
+            deleteButton.Location = new Point(476, 9);
+            deleteButton.Name = "deleteButton";
+            deleteButton.Size = new Size(90, 27);
+            deleteButton.TabIndex = 5;
+            deleteButton.Text = "&Delete";
+            deleteButton.UseVisualStyleBackColor = true;
+            deleteButton.Click += DeleteButton_Click;
             //
-            // StatusLabel
+            // addButton
             //
-            StatusLabel.Name = "StatusLabel";
-            StatusLabel.Text = "Ready";
+            addButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            addButton.Location = new Point(878, 9);
+            addButton.Name = "addButton";
+            addButton.Size = new Size(110, 27);
+            addButton.TabIndex = 6;
+            addButton.Text = "&Add new...";
+            addButton.UseVisualStyleBackColor = true;
+            addButton.Click += AddButton_Click;
+            //
+            // peopleDataGridView
+            //
+            peopleDataGridView.AllowUserToAddRows = false;
+            peopleDataGridView.AllowUserToDeleteRows = false;
+            peopleDataGridView.AllowUserToResizeRows = false;
+            peopleDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            peopleDataGridView.Columns.AddRange(new DataGridViewColumn[] { idColumn, nameColumn, roleColumn, telephoneColumn, emailColumn, detailsColumn });
+            peopleDataGridView.Dock = DockStyle.Fill;
+            peopleDataGridView.Location = new Point(0, 108);
+            peopleDataGridView.MultiSelect = false;
+            peopleDataGridView.Name = "peopleDataGridView";
+            peopleDataGridView.ReadOnly = true;
+            peopleDataGridView.RowHeadersVisible = false;
+            peopleDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            peopleDataGridView.Size = new Size(1000, 470);
+            peopleDataGridView.TabIndex = 2;
+            peopleDataGridView.CellDoubleClick += PeopleDataGridView_CellDoubleClick;
+            peopleDataGridView.SelectionChanged += PeopleDataGridView_SelectionChanged;
+            //
+            // idColumn
+            //
+            idColumn.HeaderText = "ID";
+            idColumn.Name = "idColumn";
+            idColumn.ReadOnly = true;
+            idColumn.Width = 50;
+            //
+            // nameColumn
+            //
+            nameColumn.HeaderText = "Name";
+            nameColumn.Name = "nameColumn";
+            nameColumn.ReadOnly = true;
+            nameColumn.Width = 170;
+            //
+            // roleColumn
+            //
+            roleColumn.HeaderText = "Role";
+            roleColumn.Name = "roleColumn";
+            roleColumn.ReadOnly = true;
+            roleColumn.Width = 90;
+            //
+            // telephoneColumn
+            //
+            telephoneColumn.HeaderText = "Telephone";
+            telephoneColumn.Name = "telephoneColumn";
+            telephoneColumn.ReadOnly = true;
+            telephoneColumn.Width = 130;
+            //
+            // emailColumn
+            //
+            emailColumn.HeaderText = "Email";
+            emailColumn.Name = "emailColumn";
+            emailColumn.ReadOnly = true;
+            emailColumn.Width = 220;
+            //
+            // detailsColumn
+            //
+            detailsColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            detailsColumn.HeaderText = "Details";
+            detailsColumn.Name = "detailsColumn";
+            detailsColumn.ReadOnly = true;
+            //
+            // appStatusStrip
+            //
+            appStatusStrip.Items.AddRange(new ToolStripItem[] { statusLabel });
+            appStatusStrip.Location = new Point(0, 578);
+            appStatusStrip.Name = "appStatusStrip";
+            appStatusStrip.Size = new Size(1000, 22);
+            appStatusStrip.TabIndex = 3;
+            //
+            // statusLabel
+            //
+            statusLabel.Name = "statusLabel";
+            statusLabel.Text = "Ready";
             //
             // MainForm
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1000, 600);
-            Controls.Add(PeopleDataGridView);
-            Controls.Add(ToolbarPanel);
-            Controls.Add(AppStatusStrip);
-            Controls.Add(AppMenuStrip);
-            MainMenuStrip = AppMenuStrip;
+            Controls.Add(peopleDataGridView);
+            Controls.Add(toolBarPanel);
+            Controls.Add(appStatusStrip);
+            Controls.Add(appMenuStrip);
+            MainMenuStrip = appMenuStrip;
             MinimumSize = new Size(800, 400);
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Festival Operations System";
             Load += MainForm_Load;
-            AppMenuStrip.ResumeLayout(false);
-            AppMenuStrip.PerformLayout();
-            ToolbarPanel.ResumeLayout(false);
-            ToolbarPanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)PersonIdNumericUpDown).EndInit();
-            ((System.ComponentModel.ISupportInitialize)PeopleDataGridView).EndInit();
-            AppStatusStrip.ResumeLayout(false);
-            AppStatusStrip.PerformLayout();
+            appMenuStrip.ResumeLayout(false);
+            appMenuStrip.PerformLayout();
+            toolBarPanel.ResumeLayout(false);
+            toolBarPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)personIdNumericUpDown).EndInit();
+            ((System.ComponentModel.ISupportInitialize)peopleDataGridView).EndInit();
+            appStatusStrip.ResumeLayout(false);
+            appStatusStrip.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
-        private MenuStrip AppMenuStrip;
-        private ToolStripMenuItem FileMenuItem;
-        private ToolStripMenuItem ExitMenuItem;
-        private ToolStripMenuItem RecordsMenuItem;
-        private ToolStripMenuItem AddMenuItem;
-        private ToolStripMenuItem EditMenuItem;
-        private ToolStripMenuItem DeleteMenuItem;
-        private ToolStripMenuItem ViewMenuItem;
-        private ToolStripMenuItem AllRecordsMenuItem;
-        private ToolStripMenuItem PerformersMenuItem;
-        private ToolStripMenuItem CrewMenuItem;
-        private ToolStripMenuItem VendorsMenuItem;
-        private ToolStripSeparator ViewMenuSeparator;
-        private ToolStripMenuItem DeletedRecordsMenuItem;
-        private Panel ToolbarPanel;
-        private Label RoleLabel;
-        private ComboBox RoleComboBox;
-        private Label PersonIdLabel;
-        private NumericUpDown PersonIdNumericUpDown;
-        private Button EditButton;
-        private Button DeleteButton;
-        private Button AddButton;
-        private DataGridView PeopleDataGridView;
-        private DataGridViewTextBoxColumn IdColumn;
-        private DataGridViewTextBoxColumn NameColumn;
-        private DataGridViewTextBoxColumn RoleColumn;
-        private DataGridViewTextBoxColumn TelephoneColumn;
-        private DataGridViewTextBoxColumn EmailColumn;
-        private DataGridViewTextBoxColumn DetailsColumn;
-        private StatusStrip AppStatusStrip;
-        private ToolStripStatusLabel StatusLabel;
+        private MenuStrip appMenuStrip;
+        private ToolStripMenuItem fileMenuItem;
+        private ToolStripMenuItem exitMenuItem;
+        private ToolStripMenuItem recordsMenuItem;
+        private ToolStripMenuItem addMenuItem;
+        private ToolStripMenuItem editMenuItem;
+        private ToolStripMenuItem deleteMenuItem;
+        private ToolStripMenuItem viewMenuItem;
+        private ToolStripMenuItem allRecordsMenuItem;
+        private ToolStripMenuItem performersMenuItem;
+        private ToolStripMenuItem crewMenuItem;
+        private ToolStripMenuItem vendorsMenuItem;
+        private ToolStripSeparator viewMenuSeparator;
+        private ToolStripMenuItem deletedRecordsMenuItem;
+        private Panel toolBarPanel;
+        private Label roleLabel;
+        private ComboBox roleComboBox;
+        private Label personIdLabel;
+        private NumericUpDown personIdNumericUpDown;
+        private Button editButton;
+        private Button deleteButton;
+        private Button addButton;
+        private Label searchLabel;
+        private TextBox searchTextBox;
+        private Button searchButton;
+        private Button clearSearchButton;
+        private ToolStripMenuItem exportCsvMenuItem;
+        private ToolStripSeparator fileMenuSeparator;
+        private ToolStripMenuItem toolsMenuItem;
+        private ToolStripMenuItem searchMenuItem;
+        private ToolStripMenuItem costReportMenuItem;
+        private DataGridView peopleDataGridView;
+        private DataGridViewTextBoxColumn idColumn;
+        private DataGridViewTextBoxColumn nameColumn;
+        private DataGridViewTextBoxColumn roleColumn;
+        private DataGridViewTextBoxColumn telephoneColumn;
+        private DataGridViewTextBoxColumn emailColumn;
+        private DataGridViewTextBoxColumn detailsColumn;
+        private StatusStrip appStatusStrip;
+        private ToolStripStatusLabel statusLabel;
     }
 }
