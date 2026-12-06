@@ -150,7 +150,7 @@ namespace FestivalOperationSystem.Repositories
                     new SqlParameter("@Email", person.Email),
                     new SqlParameter("@Role", person.Role.ToString())).ExecuteScalar()!;
                 // Copy the new ID back into the object so InsertRoleData can use it as the foreign key.
-                person.PersonId = newId;
+                person.SetPersonId(newId);
 
                 // 2. Role-specific row and its link table rows.
                 // Same transaction, so the role row is only kept if the People row is.
@@ -281,7 +281,7 @@ namespace FestivalOperationSystem.Repositories
 
             // The ID and the deletion state come from the database, not from user input,
             // so they are set after construction instead of being constructor arguments.
-            person.PersonId = reader.GetInt32(reader.GetOrdinal("PersonID"));
+            person.SetPersonId(reader.GetInt32(reader.GetOrdinal("PersonID")));
             // Active reads return NULL here (the view has no DeletedAt column), so active people stay active.
             int deletedAtColumn = reader.GetOrdinal("DeletedAt");
             person.SetDeletionState(reader.IsDBNull(deletedAtColumn) ? null : reader.GetDateTime(deletedAtColumn));

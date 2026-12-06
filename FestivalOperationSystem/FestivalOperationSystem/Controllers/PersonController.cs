@@ -93,7 +93,7 @@ namespace FestivalOperationSystem.Controllers
             {
                 // The ID is not part of PersonInput, so it is set on the new object before saving.
                 Person person = BuildPerson(input);
-                person.PersonId = personId;
+                person.SetPersonId(personId);
                 // The service rejects a changed role, a taken email or a wrong number of genres or categories.
                 _service.UpdatePerson(person);
                 // The returned text becomes the success message shown by the form.
